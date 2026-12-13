@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* ============================================================
+   Diamengundang Design Tokens (source: DESIGN.md 2.1, 2.3, 3.1)
+   ============================================================ */
+@theme {
+    /* Fonts */
+    --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Colors — DESIGN.md 2.1 */
+    --color-primary: #1F41BB;
+    --color-primary-hover: #19369D;
+    --color-primary-soft: #EEF2FF;
+    --color-primary-light: #E0E7FF;
+    --color-white: #FFFFFF;
+    --color-background: #F7F8FC;
+    --color-surface: #FFFFFF;
+    --color-text: #202432;
+    --color-text-secondary: #667085;
+    --color-text-muted: #98A2B3;
+    --color-border: #E8EAF0;
+    --color-success: #16A34A;
+    --color-warning: #D97706;
+    --color-danger: #DC2626;
+    --color-champagne: #D8C4A0;
+
+    /* Radius — DESIGN.md 3.1 */
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --radius-input: 10px;
+
+    /* Container — DESIGN.md 3.1 */
+    --container-site: 1200px;
+
+    /* Typography scale — DESIGN.md 2.3 (mobile) */
+    --text-h1-m: 32px;
+    --text-h2-m: 24px;
+    --text-h3-m: 20px;
+    --text-body-m: 16px;
+
+    /* Breakpoints — Tailwind defaults (sm=640, md=768, lg=1024, xl=1280).
+       The previous --breakpoint-sm: 375px override made sm: activate on phones
+       and caused header overflow at 320/375px. For ">=375px" behavior use
+       explicit min-[375px]: variants instead. */
+}
+
+/* Base */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--color-white);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+        font-size: var(--text-body-m);
+        line-height: 1.5;
+        overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--color-text);
+    }
+
+    /* Focus ring global */
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background-color: var(--color-primary-light);
+        color: var(--color-primary-hover);
+    }
+}
+
+/* Reveal animation (subtle, 400–600ms, respects reduced-motion).
+   IMPORTANT: reveal is ONLY hidden when JS is active. The layout adds class
+   `js` to <html> via a tiny inline script, so without JS content is visible
+   (DESIGN.md 8: content must never depend on animation). Above-the-fold
+   sections (hero) do not use `.reveal` at all to protect LCP. */
+@layer utilities {
+    .js .reveal {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 500ms ease, transform 500ms ease;
+    }
+
+    .js .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: opacity 600ms ease, transform 600ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .js .reveal,
+        .js .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        * {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    /* Floating CTA off-canvas when hidden (app.js toggles .is-hidden) */
+    [data-floating-cta].is-hidden {
+        transform: translateY(110%);
+    }
+
+    /* Header scrolled state */
+    [data-header].is-scrolled {
+        box-shadow: 0 1px 0 0 var(--color-border);
+    }
+
+    /* Alpine cloaking */
+    [x-cloak] {
+        display: none !important;
+    }
+}
