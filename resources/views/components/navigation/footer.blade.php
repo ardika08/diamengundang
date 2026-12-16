@@ -19,12 +19,7 @@
         <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {{-- Brand + about --}}
             <div class="lg:pr-8">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2" aria-label="Diamengundang — Beranda">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary text-white" aria-hidden="true">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path d="M12 3c3 3.8 6 6.5 6 10a6 6 0 1 1-12 0c0-3.5 3-6.2 6-10Z"/>
-                        </svg>
-                    </span>
+                <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="Diamengundang, Beranda">
                     <span class="text-lg font-bold text-text">Diamengundang</span>
                 </a>
                 <p class="mt-4 text-sm leading-relaxed text-text-secondary">
@@ -52,19 +47,19 @@
 
             {{-- Quick links --}}
             <nav aria-label="Tautan cepat">
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-text">Tautan Cepat</h2>
+                <h2 class="text-sm font-semibold text-text">Tautan Cepat</h2>
                 <ul class="mt-4 space-y-1">
-                    <li><a href="{{ route('home') }}" class="inline-block min-h-11 py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Beranda</a></li>
-                    <li><a href="{{ route('bukutamu') }}" class="inline-block min-h-11 py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Buku Tamu Digital</a></li>
-                    <li><a href="{{ route('home') }}#tema" class="inline-block min-h-11 py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Katalog Tema</a></li>
-                    <li><a href="{{ route('home') }}#faq" class="inline-block min-h-11 py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">FAQ</a></li>
-                    <li><a href="#form" data-scroll-to-form class="inline-block min-h-11 py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Contact</a></li>
+                    <li><a href="{{ route('home') }}" class="inline-flex min-h-11 min-w-11 items-center py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Beranda</a></li>
+                    <li><a href="{{ route('bukutamu') }}" class="inline-flex min-h-11 min-w-11 items-center py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Buku Tamu Digital</a></li>
+                    <li><a href="{{ route('home') }}#tema" class="inline-flex min-h-11 min-w-11 items-center py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Katalog Tema</a></li>
+                    <li><a href="{{ route('home') }}#faq" class="inline-flex min-h-11 min-w-11 items-center py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">FAQ</a></li>
+                    <li><a href="#form" data-scroll-to-form class="inline-flex min-h-11 min-w-11 items-center py-2.5 text-sm text-text-secondary transition-colors duration-150 hover:text-primary">Contact</a></li>
                 </ul>
             </nav>
 
             {{-- Services --}}
             <nav aria-label="Layanan">
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-text">Layanan</h2>
+                <h2 class="text-sm font-semibold text-text">Layanan</h2>
                 <ul class="mt-4 space-y-1">
                     @foreach($services as $service)
                         <li class="min-h-11 flex items-center py-2.5"><span class="text-sm text-text-secondary">{{ $service }}</span></li>
@@ -74,11 +69,11 @@
 
             {{-- Contact (plain text) --}}
             <div>
-                <h2 class="text-sm font-semibold uppercase tracking-wide text-text">Kontak</h2>
+                <h2 class="text-sm font-semibold text-text">Kontak</h2>
                 <ul class="mt-4 space-y-3 text-sm text-text-secondary">
                     <li class="flex items-start gap-2">
                         <svg class="mt-0.5 h-4 w-4 shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path d="M12 21s-7-5.7-7-11a7 7 0 1 1 14 0c0 5.3-7 11-7 11ZM9.3 10.5 11 12l3.6-3.6"/>
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/>
                         </svg>
                         <span>Telepon: {{ $contact['phone'] }}</span>
                     </li>

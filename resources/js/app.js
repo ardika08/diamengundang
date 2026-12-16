@@ -5,67 +5,38 @@ document.documentElement.classList.add('js');
 
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
+import focus from '@alpinejs/focus';
 import { normalizeWhatsApp } from './whatsapp';
 
 window.Alpine = Alpine;
 
-// Register plugins
 if (Alpine.plugin) {
     Alpine.plugin(collapse);
+    Alpine.plugin(focus);
 }
 
-// ============================================================
 // Alpine stores & shared state
-// ============================================================
-
 Alpine.store('menu', {
     open: false,
 
+    // x-trap.inert.noscroll (from @alpinejs/focus) handles initial focus, focus
+    // retention, inert background, and body scroll lock while the menu is open.
     openMenu() {
         this.open = true;
-        document.body.style.overflow = 'hidden';
-        // this.$nextTick is not available on a store — use Alpine.nextTick
-        Alpine.nextTick(() => {
-            const closeBtn = document.querySelector('[data-mobile-menu-close]');
-            if (closeBtn) closeBtn.focus();
-        });
     },
 
     closeMenu() {
         this.open = false;
-        document.body.style.overflow = '';
-        // Return focus to the hamburger trigger after closing
-        Alpine.nextTick(() => {
+        // Return focus to the hamburger trigger after the leave transition
+        // finishes so #mobile-menu still exists (R-32).
+        setTimeout(() => {
             const trigger = document.querySelector('[data-mobile-menu-trigger]');
             if (trigger) trigger.focus({ preventScroll: true });
-        });
-    },
-
-    // Focus trap (simple): keep Tab within the open menu.
-    trapFocus(event) {
-        if (!this.open) return;
-        const menu = document.getElementById('mobile-menu');
-        if (!menu) return;
-        const focusables = menu.querySelectorAll(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
+        }, 200);
     },
 });
 
-// ============================================================
 // Small site utilities (no heavy libraries)
-// ============================================================
-
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // IntersectionObserver-based reveal (section + card reveal)
@@ -155,15 +126,24 @@ function initHeaderState() {
     onScroll();
 }
 
-// Floating mobile CTA — hide automatically when the lead form card is visible
+// Floating mobile CTA, hide automatically when the lead form card is visible
 function initFloatingCta() {
     const cta = document.querySelector('[data-floating-cta]');
     const formCard = document.querySelector('[data-lead-form-card]');
     if (!cta || !formCard || !('IntersectionObserver' in window)) return;
+    const setHidden = (hidden) => {
+        cta.classList.toggle('is-hidden', hidden);
+        // Keep hidden CTA out of the tab order and out of the AT tree (R-03/R-32).
+        if (hidden) {
+            cta.setAttribute('inert', '');
+            cta.setAttribute('aria-hidden', 'true');
+        } else {
+            cta.removeAttribute('inert');
+            cta.removeAttribute('aria-hidden');
+        }
+    };
     const io = new IntersectionObserver(
-        ([entry]) => {
-            cta.classList.toggle('is-hidden', entry.isIntersecting);
-        },
+        ([entry]) => setHidden(entry.isIntersecting),
         { threshold: 0.2 }
     );
     io.observe(formCard);
@@ -177,21 +157,24 @@ function initScrollToForm() {
         e.preventDefault();
         const form = document.getElementById('form');
         if (!form) return;
-        form.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-        // Focus the Nama field explicitly (#nama) — generic queries could match
+        // getBoundingClientRect().top is already viewport-relative, so the
+        // distance to the form is its top value (positive = below viewport).
+        // Long jumps (e.g. /bukutamu "Pilih Paket" to the hero form) feel slow
+        // when smooth; jump instantly when the distance is large (R-35).
+        const dist = Math.abs(form.getBoundingClientRect().top);
+        const behavior = prefersReducedMotion || dist > 1500 ? 'instant' : 'smooth';
+        form.scrollIntoView({ behavior, block: 'start' });
+        // Focus the Nama field explicitly (#nama), generic queries could match
         // the visually-hidden honeypot or other non-focusable nodes. Wait for the
-        // smooth scroll to (mostly) finish so the field ends up in the viewport.
+        // scroll to (mostly) finish so the field ends up in the viewport.
         setTimeout(() => {
             const nama = form.querySelector('#nama');
             if (nama) nama.focus({ preventScroll: true });
-        }, prefersReducedMotion ? 0 : 600);
+        }, behavior === 'instant' ? 0 : 600);
     });
 }
 
-// ============================================================
-// Theme catalog tabs (FR-04) — ARIA tabs + arrow-key navigation
-// ============================================================
-
+// Theme catalog tabs (FR-04), ARIA tabs + arrow-key navigation
 function themeTabs(config) {
     return {
         // Server-side rendered (SSR) catalog: Alpine only manages the active tab.
@@ -199,14 +182,14 @@ function themeTabs(config) {
         active: 0,
 
         init() {
-            // DO NOT focus the active tab on load — that would scroll the page
+            // DO NOT focus the active tab on load, that would scroll the page
             // to the catalog and steal focus from the hero (B1). focusTab is
             // only used by move() (keyboard navigation via @keydown directives).
         },
 
         setActive(i) {
             this.active = Math.max(0, Math.min(this.count - 1, i));
-            // No focus move here — clicking a tab must not move focus.
+            // No focus move here, clicking a tab must not move focus.
         },
 
         move(dir) {
@@ -223,10 +206,7 @@ function themeTabs(config) {
     };
 }
 
-// ============================================================
-// Couple testimonials slider (FR-03) — scroll-snap + prev/next
-// ============================================================
-
+// Couple testimonials slider (FR-03), scroll-snap + prev/next
 function testimonialsSlider(config) {
     return {
         total: config.total || 0,
@@ -277,10 +257,7 @@ function testimonialsSlider(config) {
     };
 }
 
-// ============================================================
 // Lead form component (client-side UX only; backend not built yet)
-// ============================================================
-
 function leadForm(config) {
     return {
         ui: 'form', // 'form' | 'submitting' | 'success' | 'failed'
@@ -329,7 +306,7 @@ function leadForm(config) {
         fieldClass(name) {
             const base =
                 'w-full rounded-[10px] border bg-white px-4 py-3 text-base text-text transition-colors duration-150 placeholder:text-text-muted focus:outline-none focus:ring-2';
-            const ok = 'border-border focus:border-primary focus:ring-primary-light';
+            const ok = 'border-border-strong focus:border-primary focus:ring-primary';
             const err = 'border-danger focus:border-danger focus:ring-danger/20';
             return base + ' ' + (this.errors[name] ? err : ok);
         },
@@ -458,13 +435,7 @@ function leadForm(config) {
     };
 }
 
-// ============================================================
-// Register Alpine components (MUST happen before Alpine.start()).
-// Alpine.data registers components by name; as of Alpine 3.x the
-// recommended place is the alpine:init event. Blade then uses
-// `x-data="leadForm({ ... })"` and Alpine passes its arguments.
-// ============================================================
-
+// Register Alpine components before Alpine.start()
 document.addEventListener('alpine:init', () => {
     Alpine.data('leadForm', leadForm);
     Alpine.data('themeTabs', themeTabs);

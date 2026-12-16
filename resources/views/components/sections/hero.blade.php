@@ -12,9 +12,9 @@
 
 <section class="bg-white">
     <div class="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:pb-24 lg:pt-20 lg:pb-24">
-        {{-- Left: copy (no reveal — above the fold) --}}
+        {{-- Left: copy (no reveal, above the fold) --}}
         <div>
-            <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1.5 text-sm font-medium text-primary">
+            <p class="mb-3 text-sm font-medium text-text-secondary">
                 {{ $hero['eyebrow'] }}
             </p>
 
@@ -55,7 +55,7 @@
             </div>
         </div>
 
-        {{-- Right: lead form card (no reveal — above the fold) --}}
+        {{-- Right: lead form card (no reveal, above the fold) --}}
         <div class="lg:justify-self-end">
             <x-lead-form sourcePage="home" title="Lanjutkan Persiapan Acara Anda" subtitle="Isi data di bawah, admin Diamengundang akan menghubungi Anda." />
         </div>

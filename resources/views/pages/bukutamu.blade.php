@@ -1,11 +1,11 @@
 {{--
-  Digital Guest Book landing `/bukutamu` — section order per PRD 2.6.3 (8 sections).
+  Digital Guest Book landing `/bukutamu`: section order per PRD 2.6.3 (8 sections).
 --}}
 @extends('layouts.public')
 
-@section('title', 'Buku Tamu Digital — Diamengundang')
+@section('title', 'Buku Tamu Digital: Diamengundang')
 @section('meta_description', 'Buku Tamu Digital untuk pernikahan dan acara Anda: check-in QR Code, dashboard real-time, dan kesan eksklusif. Lihat paket dan harganya.')
-@section('og_title', 'Buku Tamu Digital — Diamengundang')
+@section('og_title', 'Buku Tamu Digital: Diamengundang')
 
 @section('content')
     @php
@@ -18,7 +18,7 @@
     {{-- 2. Hero + lead form --}}
     <section class="bg-white">
         <div class="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:pb-24 lg:pt-20">
-            {{-- Left: copy (no reveal — above the fold) --}}
+            {{-- Left: copy (no reveal, above the fold) --}}
             <div>
                 <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1.5 text-sm font-medium text-primary">
                     {{ $bukutamu['hero']['badge'] }}
@@ -61,7 +61,7 @@
                     </h3>
                     <ul class="mt-5 space-y-4">
                         @foreach($bukutamu['problems'] as $p)
-                            <li class="flex items-start gap-3 text-sm leading-relaxed text-text-secondary">
+                            <li class="flex items-start gap-3 text-sm leading-relaxed text-text">
                                 <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
                                 {{ $p }}
                             </li>
@@ -172,7 +172,7 @@
         </div>
     </section>
 
-    {{-- 7. Closing CTA — scrolls to the form in the hero --}}
+    {{-- 7. Closing CTA, scrolls to the form in the hero --}}
     <section class="bg-background">
         <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
             <div class="mx-auto max-w-2xl text-center">

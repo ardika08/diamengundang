@@ -30,7 +30,7 @@
 
     $variants = [
         'primary'   => 'bg-primary text-white hover:bg-primary-hover active:scale-[0.98] disabled:bg-primary/50 disabled:pointer-events-none',
-        'secondary' => 'bg-white text-primary border border-border hover:border-primary hover:bg-primary-soft active:scale-[0.98] disabled:text-primary/50 disabled:pointer-events-none',
+        'secondary' => 'bg-white text-primary border border-border-strong hover:border-primary hover:bg-primary-soft active:scale-[0.98] disabled:text-primary/50 disabled:pointer-events-none',
         'text'      => 'text-primary hover:underline underline-offset-4 disabled:text-text-muted disabled:pointer-events-none',
     ];
 

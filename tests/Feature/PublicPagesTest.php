@@ -180,4 +180,91 @@ class PublicPagesTest extends TestCase
         $this->assertStringContainsString('isDemo: false', $response->getContent());
         $this->assertStringNotContainsString('isDemo: true', $response->getContent());
     }
+
+    public function test_homepage_has_main_skip_link_and_no_deprecated_markup(): void
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('<main id="konten"', $html);
+        $this->assertStringContainsString('Lewati ke konten', $html);
+        $this->assertSame(1, substr_count($html, '<main'));
+        // Old droplet logo icon path removed (R-23): wordmark text only
+        $this->assertStringNotContainsString('M12 3c3.8 6.5', $html);
+        $this->assertStringNotContainsString('bg-gradient', $html);
+        $this->assertStringNotContainsString('backdrop-blur', $html);
+        // R-02: no em dash anywhere in the rendered page
+        $this->assertStringNotContainsString('—', $html);
+    }
+
+    public function test_bukutamu_has_main_skip_link_and_no_deprecated_markup(): void
+    {
+        $response = $this->get('/bukutamu');
+        $response->assertOk();
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('<main id="konten"', $html);
+        $this->assertStringContainsString('Lewati ke konten', $html);
+        $this->assertSame(1, substr_count($html, '<main'));
+        $this->assertStringNotContainsString('M12 3c3.8 6.5', $html);
+        $this->assertStringNotContainsString('bg-gradient', $html);
+        $this->assertStringNotContainsString('backdrop-blur', $html);
+        $this->assertStringNotContainsString('—', $html);
+    }
+
+    public function test_css_tokens_meet_wcag_aa_values(): void
+    {
+        $css = file_get_contents(base_path('resources/css/app.css'));
+
+        $this->assertStringContainsString('--color-text-muted: #636D7E', $css);
+        $this->assertStringContainsString('--color-success: #166534', $css);
+        $this->assertStringContainsString('--color-warning: #92580A', $css);
+        $this->assertStringContainsString('--color-border-strong: #7E8AA3', $css);
+    }
+
+    public function test_touch_targets_meet_min_size_classes(): void
+    {
+        // R-03: theme-card action buttons and footer quick links must carry
+        // min-h-11 so the touch target reaches 44px even before padding.
+        $response = $this->get('/');
+        $response->assertOk();
+        $html = $response->getContent();
+
+        // Theme-card action buttons carry min-h-11 (touch target >= 44px).
+        $this->assertGreaterThan(0, substr_count($html, 'min-h-11 flex-1'));
+        $this->assertStringContainsString('Tanya Admin', $html);
+        // Footer quick links and logo links carry inline-flex min-h-11.
+        $this->assertStringContainsString('min-h-11 items-center', $html);
+    }
+
+    public function test_mobile_menu_uses_focus_trap_and_escape_close(): void
+    {
+        // Bug 2/Bug 3: focus trap via @alpinejs/focus (x-trap.inert.noscroll)
+        // and Escape-at-window to close regardless of where focus sits.
+        $html = $this->get('/')->getContent();
+
+        $this->assertStringContainsString(
+            'x-trap.inert.noscroll="$store.menu.open"',
+            $html
+        );
+        $this->assertStringContainsString(
+            '@keydown.escape.window="$store.menu.open && $store.menu.closeMenu()"',
+            $html
+        );
+    }
+
+    public function test_app_js_registers_focus_plugin_and_scroll_instant(): void
+    {
+        $js = file_get_contents(base_path('resources/js/app.js'));
+
+        // Bug 2: the @alpinejs/focus plugin is registered before Alpine.start().
+        $this->assertStringContainsString("@alpinejs/focus", $js);
+        $this->assertStringContainsString('Alpine.plugin(focus);', $js);
+
+        // Bug 1: long-distance scroll uses 'instant' behavior (and 'smooth'
+        // otherwise); never 'auto' which inherits CSS smooth scroll.
+        $this->assertStringContainsString("'instant' : 'smooth'", $js);
+        $this->assertStringNotContainsString("'auto' : 'smooth'", $js);
+    }
 }

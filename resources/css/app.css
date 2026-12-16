@@ -13,7 +13,7 @@
     --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-    /* Colors — DESIGN.md 2.1 */
+    /* Colors, DESIGN.md 2.1 */
     --color-primary: #1F41BB;
     --color-primary-hover: #19369D;
     --color-primary-soft: #EEF2FF;
@@ -23,28 +23,29 @@
     --color-surface: #FFFFFF;
     --color-text: #202432;
     --color-text-secondary: #667085;
-    --color-text-muted: #98A2B3;
+    --color-text-muted: #636D7E;
     --color-border: #E8EAF0;
-    --color-success: #16A34A;
-    --color-warning: #D97706;
+    --color-border-strong: #7E8AA3;
+    --color-success: #166534;
+    --color-warning: #92580A;
     --color-danger: #DC2626;
     --color-champagne: #D8C4A0;
 
-    /* Radius — DESIGN.md 3.1 */
+    /* Radius, DESIGN.md 3.1 */
     --radius-card: 16px;
     --radius-btn: 10px;
     --radius-input: 10px;
 
-    /* Container — DESIGN.md 3.1 */
+    /* Container, DESIGN.md 3.1 */
     --container-site: 1200px;
 
-    /* Typography scale — DESIGN.md 2.3 (mobile) */
+    /* Typography scale, DESIGN.md 2.3 (mobile) */
     --text-h1-m: 32px;
     --text-h2-m: 24px;
     --text-h3-m: 20px;
     --text-body-m: 16px;
 
-    /* Breakpoints — Tailwind defaults (sm=640, md=768, lg=1024, xl=1280).
+    /* Breakpoints: Tailwind defaults (sm=640, md=768, lg=1024, xl=1280).
        The previous --breakpoint-sm: 375px override made sm: activate on phones
        and caused header overflow at 320/375px. For ">=375px" behavior use
        explicit min-[375px]: variants instead. */
@@ -77,6 +78,40 @@
     :focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: 2px;
+    }
+
+    /* Pointer affordance for every enabled control (R-39), set once here. */
+    a[href],
+    button:not([disabled]),
+    summary,
+    select,
+    label[for],
+    [role="button"],
+    [role="tab"] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+
+    /* Skip link: visually hidden until focused (R-32) */
+    .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -100%;
+        z-index: 100;
+        background: var(--color-primary);
+        color: #fff;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0 0 10px 10px;
+        font-weight: 600;
+        transition: top 0.15s ease;
+    }
+
+    .skip-link:focus {
+        top: 0;
     }
 
     ::selection {

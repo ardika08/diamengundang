@@ -30,8 +30,8 @@
                 <p class="text-xs font-medium text-text-secondary">Video testimoni artis (embed Instagram)<br><span class="text-xs">{{ $label }}</span></p>
             </div>
         @else
-            {{-- Placeholder — clearly labelled while data is missing --}}
-            <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary-soft to-background p-4 text-center">
+            {{-- Placeholder, clearly labelled while data is missing --}}
+            <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-background p-4 text-center">
                 <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <path d="M12 8.5v-6M12 20.5v-6M15.5 10h-7M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/>
@@ -45,7 +45,7 @@
         @endif
     </div>
     <div class="border-t border-border p-3">
-        <p class="text-sm font-semibold text-text">{{ $item['nama_artis'] ?? '—' }}</p>
+        <p class="text-sm font-semibold text-text">{{ $item['nama_artis'] ?? 'Artis' }}</p>
         @if(!$hasUrl)
             <p class="mt-0.5 text-xs text-text-secondary">{{ $label }}</p>
         @endif

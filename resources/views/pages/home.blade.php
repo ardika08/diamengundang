@@ -1,14 +1,15 @@
 {{--
-  Homepage `/` — section order per PRD 2.6.2 (12 sections).
+  Homepage `/`: section order per PRD 2.6.2 (12 sections).
 --}}
 @extends('layouts.public')
 
-@section('title', 'Diamengundang — Undangan Website & Buku Tamu Digital')
+@section('title', 'Diamengundang: Undangan Website & Buku Tamu Digital')
 @section('meta_description', 'Buat undangan website dan buku tamu digital untuk pernikahan Anda. Praktis, elegan, dan terpercaya. Hubungi kami hari ini.')
-@section('og_title', 'Diamengundang — Undangan Website & Buku Tamu Digital')
+@section('og_title', 'Diamengundang: Undangan Website & Buku Tamu Digital')
 @section('og_description', 'Buat undangan website dan buku tamu digital untuk pernikahan Anda. Praktis, elegan, dan terpercaya.')
 
 @section('content')
+    <div class="pb-20 md:pb-0">
     {{-- 1. Sticky header --}}
     <x-navigation.header active="home" loginLabel="Login Dashboard" />
 
@@ -51,4 +52,5 @@
 
     {{-- Mobile menu overlay --}}
     <x-navigation.mobile-menu active="home" loginLabel="Login Dashboard" />
+    </div>
 @endsection

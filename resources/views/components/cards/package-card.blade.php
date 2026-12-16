@@ -1,5 +1,5 @@
 {{--
-  Package card — Guest Book pricing (PRD A.2 / FR-07).
+  Package card: Guest Book pricing (PRD A.2 / FR-07).
   Shows package name, feature list, normal & discounted price, badge, CTA.
   "Pilih Paket" scrolls to the lead form and selects the package (name/slug).
 --}}
@@ -15,13 +15,13 @@
     $isDraft = !empty($package['fitur_draft']);
 @endphp
 
-<div x-data class="relative flex flex-col overflow-hidden rounded-[16px] border {{ $featured ? 'border-primary shadow-md' : 'border-border' }} bg-white p-6 transition-all duration-200 {{ $featured ? 'lg:-translate-y-2' : 'hover:border-primary/40' }}">
+<div x-data class="relative flex flex-col overflow-hidden rounded-[16px] border {{ $featured ? 'border-primary' : 'border-border' }} bg-white p-6 transition-colors duration-200 {{ $featured ? '' : 'hover:border-border-strong' }}" {{ $attributes->merge(['class' => 'h-full']) }}>
     @if($featured)
         <div class="absolute inset-x-0 top-0 h-1 bg-primary"></div>
         <span class="absolute left-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">{{ $badge }}</span>
     @endif
 
-    <h3 class="text-lg font-semibold text-text">{{ $package['nama'] }}</h3>
+    <h4 class="text-lg font-semibold text-text">{{ $package['nama'] }}</h4>
 
     <div class="mt-4 flex flex-wrap items-baseline gap-2">
         <span class="text-3xl font-bold text-primary">Rp {{ number_format($package['harga'], 0, ',', '.') }}</span>

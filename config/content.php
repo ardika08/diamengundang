@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Diamengundang — Static content data.
+ * Diamengundang: Static content data.
  *
  * Source: PRD Lampiran A (data awal dari situs yang berjalan).
  * This is temporary data mirroring the DB tables in PRD 4.4. It will be
@@ -54,22 +54,22 @@ return [
             'Eksklusif dan classy, cocok untuk undangan premium',
         ],
         // TODO (PRD 5.4 #3): screenshot produk belum tersedia.
-        'image_note' => 'Screenshot produk — menunggu aset',
+        'image_note' => 'Screenshot produk (menunggu aset)',
     ],
 
     /*
     |--------------------------------------------------------------------------
-    | Couple testimonials — homepage (PRD table `text_testimonials`, jenis=pasangan)
+    | Couple testimonials: homepage (PRD table `text_testimonials`, jenis=pasangan)
     |--------------------------------------------------------------------------
-    | Names from PRD A.3. Quotes NOT present in PRD — do NOT invent them.
+    | Names from PRD A.3. Quotes NOT present in PRD, do NOT invent them.
     */
     'couple_testimonials' => [
-        ['nama' => 'Mega Diana', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Elis tia', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Budi Santoso', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Tiara Mokodompit', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Dian Pertiwi', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Fajar Ramadhan', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
+        ['nama' => 'Mega Diana', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Elis tia', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Budi Santoso', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Tiara Mokodompit', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Dian Pertiwi', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Fajar Ramadhan', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
     ],
 
     /*
@@ -132,7 +132,7 @@ return [
         ],
     ],
 
-    /* URL bases for demo/checkout — TODO (PRD 5.4 #4) */
+    /* URL bases for demo/checkout, TODO (PRD 5.4 #4) */
     'theme_todo' => [
         'url_demo' => null, // TODO: URL demo per tema
         'url_checkout' => null, // TODO: URL checkout per tema (app.diamengundang.id/...)
@@ -258,7 +258,7 @@ return [
             ],
             [
                 'judul' => 'Dashboard Real-time',
-                'deskripsi' => 'Pantau kehadiran tamu secara langsung dari dashboard — siapa hadir dan siapa sudah check-in tampak dalam hitungan detik.',
+                'deskripsi' => 'Pantau kehadiran tamu secara langsung dari dashboard: siapa hadir dan siapa sudah check-in tampak dalam hitungan detik.',
             ],
             [
                 'judul' => 'Eksklusif & Classy',
@@ -275,12 +275,12 @@ return [
     |--------------------------------------------------------------------------
     | Guest Book testimonials (jenis=bukutamu)
     |--------------------------------------------------------------------------
-    | Names/dates from PRD A.4. Quotes NOT present in PRD — do NOT invent.
+    | Names/dates from PRD A.4. Quotes NOT present in PRD, do NOT invent.
     */
     'guestbook_testimonials' => [
-        ['nama' => 'Rani', 'tanggal' => '20 November 2025', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Dimas', 'tanggal' => '29 Juni 2025', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
-        ['nama' => 'Nadya', 'tanggal' => '11 November 2025', 'kutipan' => '[Kutipan testimoni dari situs lama — akan dimigrasikan]'],
+        ['nama' => 'Rani', 'tanggal' => '20 November 2025', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Dimas', 'tanggal' => '29 Juni 2025', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
+        ['nama' => 'Nadya', 'tanggal' => '11 November 2025', 'kutipan' => '[Kutipan testimoni dari situs lama, akan dimigrasikan]'],
     ],
 
     /*

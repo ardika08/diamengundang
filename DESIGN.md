@@ -66,12 +66,15 @@ The primary brand color is fixed and must remain consistent across all pages.
 | Surface        | `#FFFFFF` | Cards and form surfaces               |
 | Text           | `#202432` | Main headings and body text           |
 | Text Secondary | `#667085` | Supporting information                |
-| Text Muted     | `#98A2B3` | Placeholder and muted labels          |
-| Border         | `#E8EAF0` | Card borders and dividers             |
-| Success        | `#16A34A` | Success states                        |
-| Warning        | `#D97706` | Warning states                        |
+| Text Muted     | `#636D7E` | Placeholder and muted labels          |
+| Border         | `#E8EAF0` | Card borders, dividers, decorative borders |
+| Border Strong  | `#7E8AA3` | Input/control borders, secondary & hamburger buttons, selected chips (non-text contrast ≥ 3:1) |
+| Success        | `#166534` | Success states                        |
+| Warning        | `#92580A` | Warning states                        |
 | Danger         | `#DC2626` | Error and destructive states          |
 | Champagne      | `#D8C4A0` | Optional premium wedding accent       |
+
+Nilai Text Muted, Success, Warning, dan Border Strong disesuaikan agar memenuhi WCAG AA (diukur dengan rumus WCAG): teks normal ≥ 4.5:1, kontras non-teks ≥ 3:1. Warna brand #1F41BB tidak berubah.
 
 ### 2.2 Color Usage Rules
 

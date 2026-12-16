@@ -1,5 +1,5 @@
 {{--
-  Feature card — homepage features grid (PRD A.3).
+  Feature card: homepage features grid (PRD A.3).
   Accepts a simple icon name (line svg) + title + description.
 --}}
 @props([
@@ -20,7 +20,7 @@
     $iconPath = $icons[$icon] ?? $icons['check'];
 @endphp
 
-<div class="flex flex-col gap-4 rounded-[16px] border border-border bg-white p-6 transition-all duration-200 hover:border-primary/40">
+<div class="flex flex-col gap-4 rounded-[16px] border border-border bg-white p-6 transition-colors duration-200 hover:border-border-strong" {{ $attributes->merge(['class' => 'h-full']) }}>
     <div class="flex h-12 w-12 items-center justify-center rounded-[12px] bg-primary-soft text-primary">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">{!! $iconPath !!}</svg>
     </div>

@@ -1,9 +1,9 @@
 {{--
-  Mobile menu — full screen overlay.
+  Mobile menu: full screen overlay.
   - Close button visible
-  - Esc closes
+  - Esc closes (window-level)
   - Body scroll locked while open
-  - Simple focus trap (via Alpine store trapFocus)
+  - Focus trap + inert background via @alpinejs/focus x-trap
 --}}
 @props([
     'active' => 'home',
@@ -33,13 +33,14 @@
     x-data
     x-show="$store.menu.open"
     x-cloak
+    x-trap.inert.noscroll="$store.menu.open"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    @keydown.escape="$store.menu.closeMenu()"
+    @keydown.escape.window="$store.menu.open && $store.menu.closeMenu()"
     id="mobile-menu"
     data-mobile-menu
     class="fixed inset-0 z-50 flex flex-col bg-white lg:hidden"
@@ -48,12 +49,7 @@
     aria-label="Menu navigasi"
 >
     <div class="flex h-16 items-center justify-between border-b border-border px-5">
-        <span class="flex items-center gap-2" aria-hidden="true">
-            <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary text-white">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M12 3c3 3.8 6 6.5 6 10a6 6 0 1 1-12 0c0-3.5 3-6.2 6-10Z"/>
-                </svg>
-            </span>
+        <span class="inline-flex min-h-11 items-center" aria-hidden="true">
             <span class="text-lg font-bold text-text">Diamengundang</span>
         </span>
         <button
@@ -88,7 +84,7 @@
                     href="{{ $loginUrl }}"
                     target="_blank"
                     rel="noopener"
-                    class="flex w-full items-center justify-center rounded-[10px] border border-border bg-white px-4 py-3 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary-soft"
+                    class="flex w-full items-center justify-center rounded-[10px] border border-border-strong bg-white px-4 py-3 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary-soft"
                     @click="$store.menu.closeMenu()"
                 >{{ $loginLabel }}</a>
             @endif

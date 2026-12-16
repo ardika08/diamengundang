@@ -1,5 +1,5 @@
 {{--
-  Social icon — Instagram or TikTok (inline SVG).
+  Social icon: Instagram or TikTok (inline SVG).
   Usage: <x-elements.icon name="instagram" class="h-5 w-5" />
 --}}
 @props(['name' => 'instagram', 'class' => 'h-5 w-5'])

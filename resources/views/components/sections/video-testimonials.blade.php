@@ -1,6 +1,6 @@
 {{--
   Artist video testimonials (FR-02, PRD 2.6.2 #3).
-  Grid of placeholders (4:5) — embeds are lazy-loaded once URLs exist.
+  Grid of placeholders (4:5): embeds are lazy-loaded once URLs exist.
   FR-02: embed dimuat saat hampir terlihat (IntersectionObserver di app.js).
 --}}
 @props(['testimonials' => []])
@@ -25,7 +25,7 @@
         </div>
 
         <p class="mt-8 text-center text-sm text-text-secondary">
-            * Video testimoni artis (embed Instagram) — menunggu data dari Pemilik.
+            * Video testimoni artis (embed Instagram), menunggu data dari Pemilik.
         </p>
     </div>
 </section>

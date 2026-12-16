@@ -17,7 +17,7 @@
         </div>
 
         <div class="mt-10" x-data="themeTabs({ count: {{ count($catalog) }} })">
-            {{-- Tablist — ARIA: arrow keys, Home/End, roving tabindex --}}
+            {{-- Tablist, ARIA: arrow keys, Home/End, roving tabindex --}}
             <div
                 x-ref="tablist"
                 role="tablist"
@@ -37,7 +37,7 @@
                         :aria-selected="{{ $i }} === active"
                         :tabindex="{{ $i }} === active ? 0 : -1"
                         @click="setActive({{ $i }})"
-                        class="rounded-[10px] border px-4 py-2 text-sm font-medium transition-colors duration-150"
+                        class="inline-flex min-h-11 items-center rounded-[10px] border px-4 py-2 text-sm font-medium transition-colors duration-150"
                         :class="{{ $i }} === active ? 'border-primary bg-primary text-white' : 'border-border bg-white text-text-secondary hover:border-primary hover:text-primary'"
                     >
                         {{ $tab['label'] }}
@@ -46,7 +46,7 @@
                 @endforeach
             </div>
 
-            {{-- Tab panels (SSR) — first panel visible without JS --}}
+            {{-- Tab panels (SSR): first panel visible without JS --}}
             @foreach($catalog as $i => $tab)
                 <div
                     role="tabpanel"
@@ -70,7 +70,7 @@
             <div class="flex flex-col items-center justify-between gap-6 rounded-[16px] border border-primary/20 bg-primary-soft p-8 text-center lg:flex-row lg:text-left">
                 <div>
                     <h3 class="text-xl font-bold text-text lg:text-2xl">Butuh Tema Eksklusif?</h3>
-                    <p class="mt-2 text-sm text-text-secondary">Konsultasikan kebutuhan tema custom atau permintaan demo khusus dengan tim kami.</p>
+                    <p class="mt-2 text-sm text-text">Konsultasikan kebutuhan tema custom atau permintaan demo khusus dengan tim kami.</p>
                 </div>
                 <x-button href="#form" variant="primary" data-scroll-to-form>
                     Request Demo

@@ -1,5 +1,5 @@
 {{--
-  Featured Digital Guest Book (PRD 2.6.2 #4) — priority service.
+  Featured Digital Guest Book (PRD 2.6.2 #4): priority service.
   Must appear BEFORE the theme catalog.
 --}}
 @props(['data' => []])
@@ -14,7 +14,7 @@
             {{-- Visual placeholder --}}
             <div class="reveal order-2 lg:order-1">
                 <div class="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-border bg-background">
-                    <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary-soft/60 to-background p-6 text-center">
+                    <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-background p-6 text-center">
                         <svg class="h-10 w-10 text-primary/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                             <rect x="5" y="2" width="14" height="20" rx="2"/>
                             <path d="M12 18h.01"/>

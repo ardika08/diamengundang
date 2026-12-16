@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Diamengundang — Site configuration (links, contact, settings).
+ * Diamengundang: Site configuration (links, contact, settings).
  *
  * Central homepage of static content that will later be replaced by
  * database/CMS values (see PRD settings table, FR-24).
@@ -19,7 +19,7 @@ return [
     ],
 
     'contact' => [
-        // Displayed as plain text in footer — must NEVER become tel:/mailto: links
+        // Displayed as plain text in footer, must NEVER become tel:/mailto: links
         // (PRD FR-09). TODO: confirm with owner.
         'phone' => '+62 85924540663',
         'email' => 'diamengundang@gmail.com',
@@ -31,7 +31,7 @@ return [
         // Some are still TODO pending owner confirmation.
         'login_dashboard' => 'https://app.diamengundang.id/auth/login/',
         'login_buku_tamu' => 'https://bukutamuku.id',
-        'trial' => null, // TODO (PRD 5.4 #5) — Coba Gratis URL
+        'trial' => null, // TODO (PRD 5.4 #5), Coba Gratis URL
         'affiliate' => null, // TODO (PRD 5.4 #5)
         'tutorial' => null, // TODO (PRD 5.4 #5)
         'instagram' => 'https://www.instagram.com/diamengundang/',

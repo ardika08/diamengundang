@@ -46,7 +46,7 @@ class ThemeCatalog
             $items = [];
 
             for ($n = 1; $n <= $jumlah; $n++) {
-                // Generic theme names (PRD A.1 — real names migrate later).
+                // Generic theme names (PRD A.1: real names migrate later).
                 $name = ($slug === 'vintage')
                     ? 'Vintage '.sprintf('0%d', $n)
                     : $cat['nama'].' '.sprintf('%02d', $n);

@@ -30,15 +30,10 @@
     $loginUrl = $active === 'bukutamu' ? config('site.links.login_buku_tamu') : config('site.links.login_dashboard');
 @endphp
 
-<header data-header x-data class="sticky top-0 z-40 w-full border-b border-border bg-white" @keydown.escape.window="$store.menu.open && $store.menu.closeMenu()" @keydown.tab.window="$store.menu.trapFocus($event)">
+<header data-header x-data class="sticky top-0 z-40 w-full border-b border-border bg-white" @keydown.escape.window="$store.menu.open && $store.menu.closeMenu()">
     <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-3 min-[375px]:px-4 sm:gap-3 lg:px-8">
         {{-- Logo (wordmark) --}}
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Diamengundang — Beranda">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-primary text-white min-[375px]:h-8 min-[375px]:w-8 md:h-9 md:w-9" aria-hidden="true">
-                <svg class="h-4 w-4 min-[375px]:h-4 min-[375px]:w-4 md:h-5 md:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M12 3c3 3.8 6 6.5 6 10a6 6 0 1 1-12 0c0-3.5 3-6.2 6-10Z"/>
-                </svg>
-            </span>
+        <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="Diamengundang, Beranda">
             <span class="text-[15px] font-bold leading-tight text-text min-[375px]:text-base sm:text-lg">Diamengundang</span>
         </a>
 
@@ -81,7 +76,7 @@
             <button
                 type="button"
                 data-mobile-menu-trigger
-                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border text-text lg:hidden"
+                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border-strong text-text lg:hidden"
                 aria-label="Buka menu"
                 :aria-expanded="$store.menu.open.toString()"
                 aria-controls="mobile-menu"

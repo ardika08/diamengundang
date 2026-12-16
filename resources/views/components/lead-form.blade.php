@@ -1,5 +1,5 @@
 {{--
-  Lead form component — used on both / and /bukutamu.
+  Lead form component: used on both / and /bukutamu.
   id="form". Contains the five mandatory PRD fields (FR-10), plus
   hidden honeypot (name=website), hidden source_page, hidden package.
 
@@ -30,7 +30,7 @@
 <div
     id="form"
     data-lead-form-card
-    class="scroll-mt-20 rounded-[16px] border border-border bg-white p-6 shadow-sm sm:p-8"
+    class="scroll-mt-20 rounded-[16px] border border-border bg-white p-6 sm:p-8"
     x-data="leadForm({
         sourcePage: @js($sourcePage),
         isDemo: @js($isDemo),
@@ -50,7 +50,7 @@
         x-show="selectedPackageName"
         x-cloak
         x-transition.opacity
-        class="mb-5 flex items-center justify-between gap-3 rounded-[10px] border border-primary/30 bg-primary-soft px-4 py-3"
+        class="mb-5 flex items-center justify-between gap-3 rounded-[10px] border border-border-strong bg-primary-soft px-4 py-3"
     >
         <p class="text-sm font-medium text-primary">
             <span aria-hidden="true"></span>
@@ -59,7 +59,7 @@
         <button
             type="button"
             @click="clearPackage()"
-            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-primary transition-colors hover:bg-primary-light"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-primary transition-colors hover:bg-primary-light"
             :aria-label="'Hapus paket ' + selectedPackageName"
         >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -169,7 +169,7 @@
                 :aria-invalid="errors.sumber ? 'true' : 'false'"
                 :aria-describedby="errors.sumber ? 'sumber-error' : null"
             >
-                <option value="" disabled>— Pilih —</option>
+                <option value="" disabled>Pilih sumber</option>
                 @foreach($sources as $source)
                     <option value="{{ $source }}">{{ $source }}</option>
                 @endforeach
@@ -248,7 +248,7 @@
             <button
                 type="button"
                 @click="ui = 'form'"
-                class="inline-flex items-center justify-center rounded-[10px] border border-border bg-white px-6 py-3 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary-soft"
+                class="inline-flex items-center justify-center rounded-[10px] border border-border-strong bg-white px-6 py-3 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary-soft"
             >Coba Lagi</button>
         </div>
     </div>

@@ -8,7 +8,7 @@
     'label' => '',
     'options' => [],
     'value' => '',
-    'placeholder' => '— Pilih —',
+    'placeholder' => 'Pilih sumber',
     'error' => null,
     'required' => false,
 ])
@@ -34,12 +34,12 @@
         @if($error) aria-invalid="true" @endif
         {{ $attributes->merge(['class' => \Illuminate\Support\Arr::toCssClasses([
             'w-full px-4 py-3 text-base text-text bg-surface border rounded-[10px] transition-colors duration-150 appearance-none',
-            'border-border focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-light',
+            'border-border-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary',
             $error ? 'border-danger focus:border-danger focus:ring-danger/20' : '',
             $attributes->get('class', ''),
         ])]) }}
     >
-        <option value="" disabled selected>{{ $placeholder }}</option>
+        <option value="" disabled selected>Pilih sumber</option>
         @foreach($options as $option)
             <option value="{{ $option }}" @selected(old($name, $value) === $option)>{{ $option }}</option>
         @endforeach
