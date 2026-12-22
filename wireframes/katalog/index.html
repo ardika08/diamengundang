@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Section Katalog Tema Undangan Digital</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="anatomi.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · Katalog Tema Undangan Digital</h1>
+  <div class="ctl-group" role="group" aria-label="Simulasi state">
+    <span class="ctl-label">State:</span>
+    <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+    <button type="button" id="btn-empty" aria-pressed="false">Kategori kosong</button>
+    <button type="button" id="btn-skel" aria-pressed="false">Tampilkan skeleton</button>
+  </div>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px — varian landing</h2><p>Header split (eyebrow, h2, lead, tautan “Lihat semua tema”), tab kategori, grid 4 kolom, 8 kartu awal, “Muat lebih banyak” + status.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale"><div class="katalog-root" data-mode="desktop" data-uid="desktop"></div></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Komposisi.</b> Background putih <code>#FFFFFF</code>, padding vertikal 128px, horizontal 64px, konten maks 1312px. Heading kiri “Pilih tema undanganmu.” (48px/800), tautan “Lihat semua tema →” di kanan baris header (hanya varian landing; di halaman <code>/tema</code> dihilangkan). Tab berupa segmented control di baris sendiri.</div>
+    <div class="wf-note"><b>Grid &amp; kartu.</b> 4 kolom, gap 24px, baris 32px → kartu 310px. Cover 3:4 (310×413px) placeholder CSS; info di bawah cover tanpa kotak: nama 17px/700, harga diskon 16px/800, harga normal dicoret, chip “-40%”. Seluruh kartu = satu <code>&lt;button&gt;</code>.</div>
+    <div class="wf-note"><b>Batch (disetujui).</b> Desktop awal <b>8 kartu di 4 kolom</b> (2 baris), +4 per klik → Aesthetic 8 → 12. Platinum 8 → 9. Exclusive hanya 5 tema → semua tampil, tombol “Muat lebih banyak” tidak muncul. Status <code>role="status"</code>: “Menampilkan 8 dari 12 tema”. Chip “-40%” dan “Hemat Rp …” juga disetujui.</div>
+    <div class="wf-note"><b>Coba interaksinya.</b> Klik kartu (atau Enter/Space) → modal detail: <b>Lihat Demo</b> (outline, tab baru) + <b>Checkout Sekarang</b> (biru, <b>tab yang sama setelah animasi</b>). Klik Checkout → <code>checkout_click</code> dikirim sekali → animasi keranjang ±2,3 dtk → “Thank You” + “Mengarahkan ke halaman checkout…” ditahan ±0,5 dtk → produksi: <code>location.assign(checkout_url)</code> di tab yang sama (±2,7 dtk). Di wireframe, flag <code>WIREFRAME</code> berpindah ke halaman checkout contoh (URL dummy tidak dibuka); uji navigasi asli dengan <code>?wireframe=0</code>. Esc/X/backdrop saat animasi membatalkan animasi dan navigasi, modal pulih. Tema <b>Dusty Rose</b> tidak punya <code>demo_url</code> → tombol demo tersembunyi. Tombol state di bar atas berlaku untuk semua frame.</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Grid 3 kolom, 6 kartu awal (2 baris), +3 per klik. Header tetap split; tab tidak perlu di-scroll.</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale"><div class="katalog-root" data-mode="tablet" data-uid="tablet"></div></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Proporsi.</b> Padding 32px, padding vertikal 92px, konten 960px, gap 20px → kartu 306,7px (cover 409px). Heading 40,8px, lead 17,6px. Kartu tetap 3 kolom sampai 768px; di bawah 768px menjadi 2 kolom (mobile).</div>
+    <div class="wf-note"><b>Batch.</b> Awal 6 (2 baris), +3 per klik → Aesthetic 6 → 9 → 12; Platinum 6 → 9; Exclusive 5 langsung semua. Saat breakpoint berubah, batch dihitung ulang dari awal (bukan mempertahankan jumlah lama).</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 320–768px (frame 390px)</h2><p>Grid 2 kolom, tab segmented control 3 kolom sejajar penuh (tanpa scroll horizontal), harga bertumpuk, tombol “Muat lebih banyak” ringkas di tengah. Pratinjau lebar asli tanpa skala: <code>?frame=mobile&amp;w=360</code> (opsional <code>&amp;rm=1</code>, <code>&amp;empty=1</code>, <code>&amp;skel=1</code>).</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale"><div class="katalog-root" data-mode="mobile" data-uid="mobile"></div></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Kartu sempit.</b> Padding 20px, gap kolom 12px, baris 24px → kartu 134px (320) · 154px (360) · 161px (375) · 169px (390) · 181px (414) · 358px (768). Nama 15px/700 (boleh 2 baris, tanpa ellipsis), harga diskon 15px/800 + chip di baris pertama, harga normal 12px dicoret di baris kedua (bertumpuk). Badge Best Seller 20px di kiri-atas cover (offset 8px). Diuji di viewport asli 320/360/375/390/414/768: tanpa overflow horizontal, teks kartu tidak terpotong.</div>
+      <div class="wf-note"><b>Tab mobile — 3 kolom sejajar.</b> Tanpa scroller/mask. Segmented control selebar konten (100%), 3 kolom sama lebar, padding 3px, gap 3px, tinggi total 48px (tab 40px), label 13px/600, chip hitung 18px tinggi / 10,5px, pill aktif meluncur via <code>transform</code>. Label + chip utuh tanpa terpotong/tumpang tindih di 320–768 (diverifikasi di 320/360/375/390/414/768).</div>
+      <div class="wf-note"><b>Sticky? Usulan: tidak.</b> Di landing, section katalog hanya ±1,5 layar dan navbar sudah sticky; tab sticky akan menumpuk dua baris. Di halaman <code>/tema</code> (grid lebih panjang), tab boleh <code>position: sticky; top: var(--nav-h)</code> dengan latar putih + border bawah tipis — diputuskan saat implementasi <code>/tema</code>.</div>
+      <div class="wf-note"><b>Batch &amp; tombol mobile.</b> Awal 6 (3 baris), +4 per klik → Aesthetic 6 → 10 → 12; Platinum 6 → 9; Exclusive 5 langsung semua. “Muat lebih banyak” ringkas: lebar otomatis ±134px (46% grid, bukan full width), di tengah, tinggi 44px, teks 14px/600, padding 0 20px, outline; status 13px di bawahnya. State kategori kosong &amp; skeleton juga diuji 320–768 tanpa overflow. Hover tidak aktif di layar sentuh; kartu punya <code>:active</code> halus.</div>
+      <div class="wf-note"><b>Tautan “Lihat semua tema →”.</b> Di mobile pindah ke bawah lead (rata kiri) karena baris tab sudah penuh; tetap target sentuh 44px. Di halaman <code>/tema</code> tautan ini tidak dirender.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Modal detail tema — desktop &amp; mobile</h2><p>Mock statis di bawah (tema contoh: Garden 001, Best Seller). Versi interaktifnya adalah <code>&lt;dialog&gt;</code> native yang terbuka dari kartu di frame A/B/C.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale" data-frame="d-desktop" inert aria-hidden="true"></div></div>
+  <div class="wf-row" style="margin-top:24px">
+    <div class="wf-frame fw-390"><div class="wf-scale" data-frame="d-mobile" inert aria-hidden="true"></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Desktop.</b> <code>&lt;dialog&gt;</code> <code>showModal()</code>, lebar <code>min(980px, 100vw − 48px)</code>, radius 20px, dua kolom: cover 400px (latar <code>#F8FAFC</code>, cover 344px) + detail. Isi kanan: eyebrow kategori + badge Best Seller, nama 34px/800, deskripsi, “Fitur yang didapat” (2 kolom, ikon centang <code>#005EFF</code>), kotak harga (harga diskon 28px/800 + chip, harga normal dicoret, “Hemat Rp 100.000”), lalu satu baris tombol: <b>Lihat Demo</b> (outline <code>#111318</code>, 150px) di kiri + <b>Checkout Sekarang</b> (biru, mengisi sisa lebar) di kanan — tinggi sama 52px; jika ruang sempit keduanya boleh turun menjadi dua baris. Tombol X 44px di kanan-atas. Kartu tetap bersih: tautan demo hanya ada di modal.</div>
+      <div class="wf-note"><b>Lihat Demo — tab baru (disetujui).</b> <code>&lt;a href="demo_url" target="_blank" rel="noopener noreferrer"&gt;</code> (outline, ikon panah keluar). Pengunjung tetap di katalog; <code>noopener noreferrer</code> mencegah akses balik ke halaman. Field CMS <code>demo_url</code> (opsional) <b>disetujui</b> — perlu ditambahkan ke PRD §6.5 saat implementasi; bila kosong, tombol tidak dirender (contoh: <b>Dusty Rose</b>). Event <code>demo_click</code> (GA4 + Meta Pixel) <b>disetujui</b> — perlu ditambahkan ke PRD §12 saat implementasi. URL dummy: <code>https://diamengundang.id/demo/&lt;slug&gt;</code>.</div>
+      <div class="wf-note"><b>Mobile — bottom sheet.</b> Di &lt;768px (atau dibuka dari frame mobile) modal menjadi bottom sheet: lebar <code>min(430px, 100vw)</code>, radius atas 20px, maks <code>100dvh − 24px</code>, grabber 36×4px, cover menjadi thumbnail 104px di kiri nama, fitur 1 kolom; konten (<code>.km-info</code>) scroll di dalam sheet, blok harga + dua tombol menempel (sticky) di bawah. <b>320–414px:</b> dua tombol sebaris (Lihat Demo outline ±37%, Checkout biru lebih lebar), tinggi 48px. <b>≤ 339px (mis. 320):</b> tombol ditumpuk penuh — Checkout di atas, Lihat Demo di bawah. Diuji di tinggi 667 &amp; 844: sheet muat, konten scroll, footer terlihat. Backdrop <code>rgba(9,12,20,.62)</code>; klik backdrop, Esc, atau X menutup; fokus kembali ke kartu pemicu; scroll halaman dikunci.</div>
+      <div class="wf-note"><b>Checkout: tab yang sama, setelah animasi (disetujui, revisi).</b> Tombol = <code>&lt;a href="checkout_url"&gt;</code> <b>tanpa <code>target</code></b>. Klik kiri biasa / Enter: <code>preventDefault()</code> → <code>checkout_click</code> (GA4 + Meta Pixel, <code>transport_type: 'beacon'</code>) dikirim <b>sekali, sebelum animasi</b> → overlay gradasi biru muda (grid tipis, garis jalan, garis kecepatan) menutup modal: keranjang biru masuk dari kiri → tas biru (isi putih) jatuh ke keranjang → keranjang keluar ke kanan → “Thank You” + “Mengarahkan ke halaman checkout…” (±2,3 dtk) → ditahan ±0,5 dtk agar terbaca → <code>location.assign(checkout_url)</code> di tab yang sama (total ±2,7 dtk, ≤2,8 dtk). Navigasi dipicu <code>finished</code> animasi terakhir + safety timeout 3,2 dtk, dengan guard “tepat sekali”. Safari-safe karena bukan popup/tab baru. Ctrl/Cmd/Shift/Alt/klik-tengah = perilaku link biasa tanpa animasi. Klik ganda tidak mengulang animasi maupun navigasi. Esc/X/backdrop selama animasi = batal, navigasi tertunda dibatalkan, modal dipulihkan. Reduced motion: tanpa animasi, “Thank You” statis ±600 ms lalu lanjut. Pengunjung tidak perlu klik apa pun setelah “Thank You”. <code>pageshow</code> + <code>persisted</code> (Back/bfcache): overlay direset agar katalog/modal bisa dipakai lagi. Fallback tanpa JS: <code>&lt;a href&gt;</code> tetap membuka checkout di tab yang sama. Wireframe: <code>WIREFRAME</code> (default aktif) berpindah ke halaman checkout contoh; <code>?wireframe=0</code> menjalankan <code>location.assign</code> asli.</div>
+      <div class="wf-note"><b>Trade-off ±2,3–2,8 dtk (disetujui).</b> Checkout baru terbuka setelah urutan selesai; risikonya pengunjung mengira klik gagal atau keluar. Mitigasi: mulai &lt; 100 ms, total ≤ 2,8 dtk, teks “Mengarahkan ke halaman checkout…” langsung terbaca, bisa dibatalkan Esc/X/backdrop (navigasi ikut batal), <code>checkout_click</code> sudah terkirim sebelum animasi sehingga konversi tetap tercatat, perpindahan otomatis tanpa klik tambahan, dan overlay direset saat kembali via Back (bfcache). Alternatif tanpa delay (tab baru seketika) sudah dipertimbangkan dan ditolak. Putar ulang di frame E (“Putar animasi checkout”) + storyboard 6 frame.</div>
+      <div class="wf-note"><b>URL checkout bebas.</b> Contoh dari PRD §6.5: <code>https://app.diamengundang.id/checkout/motionart/?coupon=DISKON50</code>. Di wireframe semua URL memakai pola <code>https://app.diamengundang.id/checkout/&lt;slug&gt;/?coupon=DISKON50</code> dengan slug dummy (mis. <code>garden-001</code>).</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-e">
+  <div class="wf-head"><span class="tag">E</span><h2>Anatomi, state, motion &amp; data CMS</h2><p>Skala 1:1 ukuran desktop: kartu default (dengan penanda), hover, fokus, state tab, kategori kosong, skeleton, “Muat lebih banyak”, tabel motion, tombol putar animasi checkout + storyboard 6 frame, dan field CMS.</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale" data-frame="anatomi"></div></div>
+</section>
+
+<dialog class="kmodal" id="kmodal" aria-labelledby="km-title"></dialog>
+<div class="wf-toast" id="wf-toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="modal.js"></script>
+<script src="anatomi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

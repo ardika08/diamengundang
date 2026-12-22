@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Section Ulasan Google</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="varian-b.css">
+<link rel="stylesheet" href="anatomi.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · Section Ulasan Google</h1>
+  <div class="ctl-group" role="group" aria-label="Varian layout">
+    <span class="ctl-label">Varian:</span>
+    <button type="button" data-set-variant="a" aria-pressed="true">A · Ringkasan + dinding (rekomendasi)</button>
+    <button type="button" data-set-variant="b" aria-pressed="false">B · Marquee dua baris</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Jumlah ulasan">
+    <span class="ctl-label">Ulasan:</span>
+    <button type="button" data-set-count="3" aria-pressed="false">3</button>
+    <button type="button" data-set-count="5" aria-pressed="true">5</button>
+    <button type="button" data-set-count="10" aria-pressed="false">10</button>
+  </div>
+  <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+  <button type="button" id="btn-pause" aria-pressed="false" disabled>Jeda marquee</button>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px</h2><p>Section baru <code>#ulasan</code> setelah Bukutamu (putih) dan sebelum FAQ. Latar muted <code>#F8FAFC</code> — FAQ lalu menjadi putih dan form lead menjadi muted agar selang-seling tetap. Varian A (rekomendasi): ringkasan rating di kiri + dinding ulasan 2 kolom di kanan. Varian B: header tengah, pil rating, marquee dua baris arah berlawanan, CTA di bawah.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale"><div data-frame="desktop"></div></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Data contoh.</b> Semua nama, kota, teks, foto, serta angka 4,9 · 120+ · distribusi bintang adalah placeholder. Chip "Contoh" dan catatan kecil di atas header wajib tampil selama wireframe; di produksi angka berasal dari Google Business Profile (Place Details). Tidak ada label "Ulasan Terverifikasi" — atribusi memakai "Dari Google Maps".</div>
+    <div class="wf-note"><b>Varian A — kenapa dinding, bukan carousel.</b> Halaman sudah punya carousel video 9:16 di Testimoni. Di sini ulasan unggulan tampil sebagai pull-quote besar, sisanya dinding 2 kolom yang tenang (tanpa autoplay). Jika sisa kartu ganjil (10 ulasan), kartu terakhir melebar penuh.</div>
+    <div class="wf-note"><b>Varian B — marquee.</b> Dua baris bergerak berlawanan arah 36 px/dtk, jeda saat hover/fokus, keluar viewport, tab tersembunyi, atau tombol "Jeda marquee". Salinan kedua <code>aria-hidden</code>. Dengan 5 ulasan, baris 2 dilengkapi tile ajakan agar kartu tidak berulang. RM = statis + geser manual.</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Padding 32px, konten 960px. Varian A: ringkasan 300px + dinding 2 kolom (±312px per kartu), ulasan unggulan tetap melebar penuh; tautan kaki kartu 12px agar tetap satu baris. Varian B: kartu 296px, gap 16px, fade tepi 48px, pil &amp; header sama.</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale"><div data-frame="tablet"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 390px</h2><p>Varian A: ringkasan di atas (angka + distribusi), lalu dinding <b>1 kolom bertumpuk</b> — dipilih daripada daftar snap horizontal karena carousel sudah ada di Testimoni dan snap horizontal terasa seperti varian competitor; semua ulasan terbaca tanpa gestur. Varian B: satu baris per layar lega (kartu 272px), CTA bertumpuk. Pratinjau lebar asli: <code>?frame=mobile&amp;w=360&amp;variant=a</code> atau <code>&amp;variant=b</code> (opsional <code>&amp;count=10</code>, <code>&amp;rm=1</code>).</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale"><div data-frame="mobile"></div></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Mobile Varian A.</b> Ringkasan menumpuk penuh (padding 18px, angka 56px, dua CTA 46px lebar penuh), lalu ulasan unggulan, lalu kartu lain 1 kolom (gap 12px). Di 620–899px (mis. 768px) ringkasan melebar dengan isi 2 kolom (rating | distribusi) dan dinding tetap 2 kolom.</div>
+      <div class="wf-note"><b>Mobile Varian B.</b> Pil rating membungkus 2 baris (angka + jumlah + chip Contoh, lalu "Buka Maps" penuh). Marquee tetap 2 baris, kartu 272px, fade 24px; CTA bawah bertumpuk penuh. Di RM, baris bisa digeser horizontal dengan jari.</div>
+      <div class="wf-note"><b>Teks panjang &amp; tanpa foto.</b> Ulasan R4 (4★, teks panjang) ter-clamp 5 baris di A / 3 baris di B dengan tautan "Baca selengkapnya" ke Google Maps. R2, R4, R7, R10 tanpa foto → avatar inisial otomatis. Tinggi section terukur tampil di frame D dan mengikuti varian + jumlah ulasan aktif.</div>
+      <div class="wf-note"><b>Tanpa JS.</b> Di produksi, ulasan dirender server: teks tampil penuh atau ter-clamp dengan tautan "Baca di Google Maps" yang selalu tampil di kaki kartu; marquee Varian B tidak wajib karena A direkomendasikan.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Anatomi: ukuran, state, jumlah ulasan, sumber data, atribusi &amp; catatan CMS</h2><p>Skala 1:1 ukuran desktop (1312px). Catatan kejujuran data, aturan atribusi Google, spesimen state, dan pemetaan field Places API / CMS ada di dalam.</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale"><div data-frame="anatomi"></div></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="anatomi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

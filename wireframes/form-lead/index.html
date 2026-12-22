@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — CTA &amp; Form Lead (#form-lead)</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="varian-b.css">
+<link rel="stylesheet" href="anatomi.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · CTA &amp; Form Lead</h1>
+  <div class="ctl-group" role="group" aria-label="Varian layout">
+    <span class="ctl-label">Varian:</span>
+    <button type="button" data-set-variant="a" aria-pressed="true">A · Dua kolom (rekomendasi)</button>
+    <button type="button" data-set-variant="b" aria-pressed="false">B · Kartu tengah</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Simulasi hasil pengiriman">
+    <span class="ctl-label">Simulasi hasil:</span>
+    <button type="button" data-set-sim="success" aria-pressed="true">Sukses</button>
+    <button type="button" data-set-sim="error" aria-pressed="false">Error server</button>
+  </div>
+  <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+  <button type="button" id="btn-states" aria-pressed="false">Tampilkan semua state</button>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px</h2><p>Section <code>#form-lead</code> — pita muted <code>#F8FAFC</code> setelah FAQ (putih) dan sebelum footer. Semua CTA halaman (“Order Sekarang”, “Konsultasi Sekarang”, “Konsultasi”) mendarat di sini. Varian A (rekomendasi): kiri = eyebrow, h2, lead, 3 poin jaminan, dan linimasa 3 langkah; kanan = kartu form putih. Varian B: kartu form di tengah dengan heading di atasnya.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale"><div data-frame="desktop"></div></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Field persis PRD §6.1.</b> Nama, Nomor WhatsApp, Tanggal acara, Kota asal, Tahu Diamengundang dari mana?, dan Sumber lainnya (muncul + wajib hanya bila memilih “Lainnya”). Tanpa email, tanpa pilihan produk, tanpa CAPTCHA, tanpa checkbox persetujuan — hanya satu baris info bahwa admin menghubungi lewat WhatsApp. Teks sukses memakai “Anda” persis seperti PRD.</div>
+    <div class="wf-note"><b>Aturan nomor WhatsApp.</b> Pemisah (spasi, <code>-</code>, <code>.</code>, <code>( )</code>) dibuang saat blur. Awalan <code>+62</code> / <code>62</code> <b>dikonversi otomatis</b> ke <code>08</code> dan diberi catatan kecil di bawah field; nomor yang tetap tidak diawali <code>08</code> (mis. <code>812…</code>) ditolak dengan pesan “Nomor WhatsApp harus diawali 08.” Panjang valid 10–14 digit.</div>
+    <div class="wf-note"><b>Honeypot &amp; analytics.</b> Field <code>website</code> tersembunyi secara visual, <code>tabindex="-1"</code>, <code>aria-hidden</code>, <code>autocomplete="off"</code>. Bila terisi, pengiriman diblokir diam-diam: panel sukses palsu tampil, tanpa request dan tanpa event analytics. <code>lead_form_start</code> sekali saat field pertama kali diisi; <code>lead_form_submit</code> hanya setelah respons sukses (GA4 + Meta Pixel).</div>
+    <div class="wf-note"><b>Simulasi.</b> Tidak ada jaringan nyata. Tombol “Simulasi hasil” di atas menentukan respons berikutnya (jeda 900 ms): sukses mengganti form dengan panel sukses; error server menampilkan banner “Data belum terkirim. Coba lagi sebentar lagi.” dengan tombol “Coba lagi” dan isian tetap utuh. Log event live ada di Frame D.</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Padding 32px, konten 960px. Varian A tetap dua kolom (kiri ±486px, kartu form ±442px, gap 32px); field menumpuk 1 kolom karena kartu &lt; 480px. Varian B: kartu 640px di tengah.</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale"><div data-frame="tablet"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 390px</h2><p>Satu kolom: heading singkat → <b>form lebih dulu</b> (cepat dijangkau) → poin jaminan &amp; linimasa di bawah. Input &amp; tombol ≥ 48px, font 16px (mencegah zoom iOS), label selalu di atas input. Pratinjau lebar asli: <code>?frame=mobile&amp;w=360&amp;variant=a</code> atau <code>&amp;variant=b</code> (opsional <code>&amp;rm=1</code>, <code>&amp;simulate=error</code>, <code>&amp;states=1</code>).</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale"><div data-frame="mobile"></div></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Urutan mobile.</b> Eyebrow, h2 32px, lead 16px → kartu form (padding 20px, radius 18px) → 3 poin jaminan → “Apa yang terjadi setelah kamu kirim?”. Di 320–359px kartu menyempit (padding 16px) tanpa overflow; error panjang membungkus, tidak terpotong.</div>
+      <div class="wf-note"><b>Error &amp; fokus.</b> Validasi saat blur dan saat submit (bukan tiap ketikan untuk field yang belum disentuh). Submit gagal → ringkasan error <code>role="alert"</code> di atas form dengan tautan ke tiap field, lalu fokus pindah ke field tidak valid pertama (Nama). Tiap error tertaut ke field via <code>aria-describedby</code> + <code>aria-invalid</code>.</div>
+      <div class="wf-note"><b>Sukses.</b> Form diganti panel sukses (<code>role="status"</code>, fokus pindah ke panel): ikon centang, teks persis PRD, ringkasan data, tombol “Kirim data lain” yang mengembalikan form kosong dan fokus ke Nama.</div>
+      <div class="wf-note"><b>Reduced motion.</b> Transisi, spinner berputar, dan animasi masuk panel sukses dimatikan; state akhir langsung tampil. Diuji lewat tombol pratinjau (<code>body.rm</code>) dan <code>prefers-reduced-motion</code>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-states" hidden>
+  <div class="wf-head"><span class="tag">E</span><h2>Semua state — spesimen 1:1</h2><p>Default, fokus, terisi, error, “Lainnya” terbuka, tombol mengirim, banner error server, panel sukses, dan honeypot terisi. Spesimen statis (bukan form aktif).</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale"><div data-frame="states"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Anatomi: field, validasi, state, analytics &amp; tanggung jawab backend</h2><p>Spesifikasi 1:1 untuk implementasi React (<code>web/</code>) dan backend Laravel yang belum ada di repo. Termasuk aturan validasi + pesan, keputusan normalisasi nomor, honeypot, event analytics, dan urutan simpan lead sebelum StarSender (PRD §6.2).</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale"><div data-frame="anatomi"></div></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="anatomi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Section Bukutamu Digital</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="demos.css">
+<link rel="stylesheet" href="demo-app.css">
+<link rel="stylesheet" href="anatomi.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · Section Bukutamu Digital</h1>
+  <div class="ctl-group" role="group" aria-label="Autoplay">
+    <button type="button" id="btn-pause" aria-pressed="false">Jeda autoplay</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Pratinjau gerak">
+    <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+  </div>
+  <div class="ctl-group ctl-jump" role="group" aria-label="Lompat ke fitur">
+    <span class="ctl-label">Ke fitur:</span>
+    <button type="button" data-jump="0">01</button><button type="button" data-jump="1">02</button><button type="button" data-jump="2">03</button><button type="button" data-jump="3">04</button><button type="button" data-jump="4">05</button>
+    <button type="button" data-jump="5">06</button><button type="button" data-jump="6">07</button><button type="button" data-jump="7">08</button><button type="button" data-jump="8">09</button><button type="button" data-jump="9">10</button>
+  </div>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px</h2><p>Latar putih <code>#FFFFFF</code>, di antara Fitur (<code>#F8FAFC</code>) dan FAQ. Header dua kolom, lalu rail kiri 10 tab bernomor + panel demo (bingkai perangkat) dan kartu caption di kanan. Desktop/tablet memakai tab; hanya bingkai yang aktif beranimasi.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale"><div data-frame="desktop"></div></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Copy.</b> Eyebrow, h2, lead, dua CTA, serta 10 judul + deskripsi fitur sudah <b>disetujui</b> dan dikelola di kode — lihat frame D.</div>
+    <div class="wf-note"><b>Autoplay.</b> Tiap fitur ±6 dtk, berputar 01→10→01. Berhenti saat kursor di atas section, fokus di dalamnya, section keluar layar, atau tab browser disembunyikan; lanjut dari sisa waktu saat kembali.</div>
+    <div class="wf-note"><b>Bingkai demo.</b> Fitur admin (Dashboard, Souvenir, Laporan, Doorprize, Table Management) memakai laptop (16:10), Layar Sapa memakai TV (16:9), QR/Selfie/WhatsApp Official/Portal Usher memakai ponsel (9:19,5) — WhatsApp menampilkan ponsel tamu yang menerima undangan dari akun resmi Diamengundang. Tiap layar menyediakan slot tangkapan layar <code>&lt;img&gt;</code> berasio tetap — spesifikasi di frame D.</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Struktur sama dengan padding 32px: rail 336px, panel kanan menyempit; bingkai demo mengikuti lebar kolom (laptop/TV maks. 640px, ponsel tetap 208px).</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale"><div data-frame="tablet"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 390px — C1 (chip scroll) dipilih; C2 (akordeon) tidak dipilih</h2><p><b>C1 dipilih</b> untuk layar &lt;900px: chip tab digeser horizontal di atas panel demo dan ber-autoplay. <b>C2 tidak dipilih</b> — akordeon statis tanpa autoplay, tetap digambar di bawah C1 sebagai pembanding. Pratinjau lebar asli: <code>?frame=mobile&amp;w=360&amp;opt=c1</code> atau <code>&amp;opt=c2</code>.</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale"><div data-frame="mobile"></div></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Keputusan mobile: C1 dipilih.</b> Semua 10 fitur tampil sebagai satu deret chip yang bisa digeser dan demo tetap bergerak. C2 (akordeon) tidak dipilih; disimpan di wireframe hanya sebagai pembanding. Keduanya dirender dari data yang sama.</div>
+      <div class="wf-note"><b>C1 — dipilih.</b> Chip = <code>role="tab"</code> dalam <code>tablist</code> horizontal; chip aktif di-scroll ke tengah saat autoplay maju. Garis progres 2px di dasar chip aktif. Demo di dalam <code>tabpanel</code> yang sama dengan desktop.</div>
+      <div class="wf-note"><b>C2 — tidak dipilih.</b> Tombol akordeon <code>aria-expanded</code> + <code>aria-controls</code>, satu terbuka pada satu waktu; panah ↑/↓, Home/End memindah fokus. Demo inline memakai markup demo yang sama dalam keadaan akhir (CSS <code>animation: none</code>) — tanpa timer.</div>
+      <div class="wf-note"><b>Bingkai ponsel/laptop di 320–390px.</b> Di ≤620px container sidebar aplikasi disembunyikan dan layar laptop tidak lagi 16:10 (tinggi mengikuti isi); bingkai ponsel tetap 208×388. Semua 10 demo diuji tidak terpotong di 320/360/390.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Anatomi: ukuran, state, motion, bingkai &amp; gambar, catatan CMS</h2><p>Skala 1:1 ukuran desktop (1312px). Tinggi section terukur untuk frame A/B/C diisi otomatis dari DOM.</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale"><div data-frame="anatomi"></div></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="demos.js"></script>
+<script src="anatomi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman checkout (contoh)</title>
+<style>
+@font-face { font-family: 'PJS'; src: url(fonts/pjs-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'PJS'; src: url(fonts/pjs-800.woff2) format('woff2'); font-weight: 800; }
+body { margin: 0; min-height: 100svh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; background: #f8fafc; color: #475569; font: 400 16px/1.6 'PJS', system-ui, sans-serif; text-align: center; }
+h1 { margin: 0 0 8px; color: #111318; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+p { margin: 0 auto; max-width: 34rem; }
+code { overflow-wrap: anywhere; color: #111318; }
+a { display: inline-block; margin-top: 16px; padding: 10px; color: #005eff; }
+</style>
+</head>
+<body>
+<h1>Halaman checkout</h1>
+<p>Contoh untuk wireframe. Di situs asli, pengunjung langsung masuk ke:</p>
+<p><code id="url"></code></p>
+<p><a href="index.html">Kembali ke wireframe katalog</a></p>
+<script>document.getElementById('url').textContent = new URLSearchParams(location.search).get('to') || 'URL checkout dari CMS'</script>
+</body>
+</html>

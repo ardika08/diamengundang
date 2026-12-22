@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Section Testimoni (carousel video Instagram)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · Section Testimoni — carousel video Instagram</h1>
+  <div class="ctl-group" role="group" aria-label="Jumlah kartu data">
+    <span class="ctl-label">Data:</span>
+    <button type="button" data-count="3" aria-pressed="false">3 kartu</button>
+    <button type="button" data-count="6" aria-pressed="true">6 kartu</button>
+  </div>
+  <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px</h2><p>Split: kolom kiri 364px (eyebrow, heading, lead, kontrol, link IG) + track carousel yang mengalir keluar tepi kanan viewport.</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale" data-frame="desktop"></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Komposisi.</b> Section <code>#testimoni</code> bg <code>#F8FAFC</code>, padding vertikal 128px, padding kiri 64px, kolom kiri 364px, gap 40px. Track mulai di x=468 dan melebar sampai tepi kanan 1440px (tanpa padding kanan section) supaya kartu ke-4 mengintip 24px — sinyal jelas bahwa daftar bisa digeser.</div>
+    <div class="wf-note"><b>Kartu.</b> 296×526 (rasio 9:16), radius 16px, gap 20px → 3 kartu penuh terlihat + 24px kartu berikutnya. Kartu ke-2 = state <i>embed termuat</i> (mock iframe); kartu ke-5 = state <i>fallback</i> (terlihat setelah menekan Next).</div>
+    <div class="wf-note"><b>Kontrol & indikator.</b> Tombol bulat 44px (prev/next) menggeser tepat 1 kartu; nonaktif di ujung. Indikator <code>01 / 06</code> = kartu paling kiri yang sedang terlihat; bar tipis 64×3px = porsi konten yang sudah terlihat (0→100% saat mencapai ujung). Tanpa autoplay dan tanpa auto-advance.</div>
+    <div class="wf-note"><b>Data 3 kartu.</b> Di desktop, 3 kartu (928px) muat di track (972px): class <code>.fits</code> aktif → kontrol, indikator, dan progress disembunyikan, padding kanan dilepas, track tidak bisa digeser. Coba tombol <b>3 kartu</b> di atas.</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Split dipertahankan dengan kolom kiri lebih sempit (288px); heading 40,8px, carousel di kanan mengalir keluar tepi kanan.</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale" data-frame="tablet"></div></div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>Kenapa split, bukan heading di atas?</b> Di 1024px, menaruh heading di atas membuat section ±900px tinggi dan kartu harus ≥340px agar hanya ~2,6 yang terlihat. Split 288px + kartu 250×444 membuat section tetap ringkas (±644px) dan 2,56 kartu terlihat (kartu ke-3 terpotong 110px).</div>
+    <div class="wf-note"><b>Proporsi.</b> Padding kiri 32px, kolom 288px (28% lebar), gap 24px, kartu 250×444, gap 20px, padding kanan track 32px. Heading 40,8px/800 jadi 5 baris; lead 17,6px. Kontrol 44px tetap di kolom kiri.</div>
+    <div class="wf-note"><b>Dengan 3 kartu</b> track tablet (688px) tetap lebih sempit dari 3 kartu (790px), jadi kontrol tetap tampil dan bisa digeser ke kartu ke-3 (fallback).</div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 390px</h2><p>Heading di atas, carousel full-bleed (kartu pertama 20px dari tepi, kartu berikutnya mengintip 74px), kontrol di bawah track.</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale" data-frame="mobile"></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Track full-bleed.</b> Padding kiri/kanan track 20px; kartu 280×498, gap 16px → 1,26 kartu terlihat (74px kartu kedua mengintip). Native swipe + scroll-snap; scrollbar disembunyikan.</div>
+      <div class="wf-note"><b>Kontrol di bawah track.</b> Prev/next 44px, indikator <code>01 / 06</code>, progress bar mengisi sisa baris; link "Lihat di Instagram →" di baris berikutnya. Semua target sentuh ≥44px.</div>
+      <div class="wf-note"><b>Layar ≤360px (produksi).</b> Pakai <code>--card-w: clamp(248px, 72vw, 280px)</code> agar di 320px kartu mengecil ke 248px dan tetap ada 36px peek; tanpa horizontal overflow halaman.</div>
+      <div class="wf-note"><b>Reduced motion.</b> Tombol di atas mematikan transisi progress dan mengganti <code>scrollBy</code> dari <code>smooth</code> ke <code>auto</code>; snap tetap ada. Tidak ada gerak otomatis dalam kondisi apa pun.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Anatomi kartu, state &amp; perilaku</h2><p>Skala 1:1. Tiga state kartu (facade / embed termuat / fallback), ukuran, perilaku carousel, aksesibilitas, dan field CMS.</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale" data-frame="anatomi"></div></div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

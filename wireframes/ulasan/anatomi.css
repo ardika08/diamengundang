@@ -1,0 +1,85 @@
+/* Frame D — anatomi & spesifikasi (skala 1:1, lebar 1312px) */
+.anat { width: 1312px; background: #fff; padding: 44px 48px 48px; }
+.anat-kicker { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+.anat-h { font-size: 32px; font-weight: 800; letter-spacing: -.035em; line-height: 1.12; color: var(--heading); margin-top: 6px; }
+.anat-sub { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--body); max-width: 100ch; }
+.anat-heights { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; padding: 12px 16px; border: 1px dashed #93b4f5; border-radius: 12px; background: #f6f9ff; font-size: 13px; color: var(--body); }
+.anat-heights b { color: var(--heading); font-weight: 700; }
+.anat-heights span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+.anat-warn { margin-top: 16px; padding: 16px 20px 14px; border: 1px solid #f5d9a8; border-radius: 14px; background: #fffaf0; font-size: 13px; line-height: 1.6; color: #5b4320; }
+.anat-warn > b { display: block; font-size: 14px; font-weight: 800; color: #7a4a00; margin-bottom: 6px; letter-spacing: -.01em; }
+.anat-warn ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.anat-warn li::marker { color: #d99a2b; }
+.anat-warn b { color: #6b4200; }
+.anat-warn code { background: #fff; border-color: #f0dcb6; }
+
+.anat-bands { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.anat-band { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #fff; line-height: 1.2; }
+.anat-band b { font-size: 12.5px; font-weight: 700; color: var(--heading); white-space: nowrap; }
+.anat-band small { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.anat-band.is-muted { background: var(--surface); }
+.anat-band.is-new { background: var(--heading); border-color: var(--heading); }
+.anat-band.is-new b, .anat-band.is-new small { color: #fff; }
+.anat-band.is-new small { color: #a9c8ff; }
+.anat-band.is-flip { border: 1.5px dashed var(--primary); background: var(--tint); }
+.anat-band.is-flip small { color: var(--tint-deep); }
+.anat-band.is-check { border-style: dashed; }
+.anat-band.is-check small { color: #8a5300; }
+.anat-arrow { font-size: 12px; color: var(--line); font-weight: 700; }
+
+.anat-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; align-items: start; }
+.anat-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+.anat-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px 18px; min-width: 0; }
+.anat-card h4 { font-size: 15px; font-weight: 700; color: var(--heading); letter-spacing: -.01em; margin-bottom: 12px; }
+.anat-card h4 .anat-tag { margin-left: 6px; vertical-align: 1px; }
+.anat-h4 { font-size: 18px; font-weight: 800; color: var(--heading); letter-spacing: -.02em; margin: 32px 0 12px; }
+.anat-h4 small { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.anat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.anat-list li { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--body); }
+.anat-list li > b { flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--heading); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+.anat-list strong { color: var(--heading); font-weight: 700; }
+.anat-list code, .anat-table td code, .anat-note code { font-size: 11.5px; word-break: break-word; }
+.anat-quote { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; line-height: 1.55; }
+.anat-quote b { display: block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.anat-quote p { color: var(--heading); font-weight: 600; }
+.anat-table-wrap { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+.anat-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.5; table-layout: fixed; }
+.anat-table th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--surface); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.anat-table td { padding: 9px 12px; vertical-align: top; color: var(--body); border-bottom: 1px solid #eef1f5; overflow-wrap: anywhere; }
+.anat-table tr:last-child td { border-bottom: 0; }
+.anat-table td b { color: var(--heading); font-weight: 700; }
+.anat-table td:first-child { color: var(--heading); font-weight: 600; }
+.anat-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+.anat-tag.req { background: var(--fill); color: var(--body); }
+.anat-tag.new { background: var(--tint); color: #004dd6; }
+.anat-note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--body); }
+.anat-note b { color: var(--heading); font-weight: 700; }
+.anat-steps { counter-reset: an; list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; font-size: 13px; line-height: 1.5; }
+.anat-steps li { counter-increment: an; display: flex; gap: 8px; }
+.anat-steps li::before { content: counter(an); flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--tint); color: #004dd6; font-size: 10.5px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
+
+/* Dua varian */
+.anat-vs { display: grid; gap: 12px; }
+.anat-vs > div { padding: 13px 14px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.anat-vs .anat-tag { margin-bottom: 7px; }
+.anat-vs b { display: block; font-size: 14px; font-weight: 800; color: var(--heading); letter-spacing: -.01em; margin-bottom: 4px; }
+.anat-vs p { font-size: 13px; line-height: 1.55; color: var(--body); }
+
+/* Spesimen kartu */
+.anat-spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.anat-spec-grid > .anat-specimen:first-child { grid-column: 1 / -1; }
+.anat-specimen { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.anat-specimen-box { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.anat-specimen-box > .ulc, .anat-specimen-box > .ulb-card, .anat-specimen-box > .ulb-tile { flex: 1; }
+.anat-specimen > em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.45; text-align: center; }
+.anat-specimen-box > .ulc { pointer-events: none; }
+.anat-pill-demo { margin: 0 -10px 14px; padding: 16px 12px; border: 1px dashed #93b4f5; border-radius: 14px; background: #f6f9ff; }
+.anat-pill-demo .ulb-pill { margin: 0 auto; gap: 8px; padding: 8px 10px; }
+.anat-pill-demo .ulb-pill-a { gap: 6px 8px; }
+.anat-b-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.anat-b-row .ulb-card, .anat-b-row .ulb-tile { width: 100%; pointer-events: none; }
+.anat-b-row .anat-specimen-box { flex: 1; }
+
+/* Spesimen ringkasan di dalam kartu anatomi (jika dipakai) */
+.anat-demo-card .ula-sum { position: static; pointer-events: none; }

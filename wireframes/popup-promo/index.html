@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popup promo · Diamengundang wireframe</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="anatomi.css">
+<script defer src="data.js"></script><script defer src="anatomi.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="wf-top"><h1>Diamengundang / Popup promo</h1><nav aria-label="Frame"><a href="?frame=desktop&variant=a">A · Desktop</a><a href="?frame=tablet&variant=b">B · Tablet</a><a href="?frame=mobile&w=390">C · Mobile</a><a href="?frame=anatomi">D · Anatomi</a></nav></header>
+<main>
+<section class="controls" aria-label="Kontrol prototipe">
+<label>Varian<select id="variant"><option value="a">A · Modal tengah</option><option value="b">B · Slide-in</option></select></label>
+<label>Gambar contoh<select id="sample"><option value="0">1 · Diskon / 4:5</option><option value="1">2 · Bukutamu / 1:1</option><option value="2">3 · Konsultasi / 9:16</option></select></label>
+<label>Status<select id="active"><option value="on">Aktif</option><option value="off">Nonaktif</option></select></label>
+<label>Waktu simulasi<select id="schedule"><option value="inside">Dalam jadwal</option><option value="before">Sebelum jadwal</option><option value="after">Setelah jadwal</option></select></label>
+<label class="check"><input id="motion" type="checkbox">Reduced motion</label>
+<label class="check"><input id="busy" type="checkbox">Dialog lain terbuka (simulasi)</label>
+<button id="trigger">Picu sekarang</button><button id="reload">Muat ulang demo</button>
+<p id="status" role="status">closed · Scroll 0%</p>
+</section>
+<section id="demo" class="wf-section">
+<div class="wf-head"><span id="frame-tag">A</span><h2 id="frame-title">Desktop · 1440</h2><p>Gulir halaman contoh hingga 30%. Kontrol bukan bagian website produksi.</p></div>
+<div class="frame-wrap"><iframe id="preview" title="Demo interaktif popup promo" width="1440" height="800"></iframe></div>
+<p class="note">Gambar contoh, bukan penawaran aktif. Picu sekarang mensimulasikan scroll 30%, tetap mematuhi jadwal dan satu tayangan per load. Muat ulang demo untuk percobaan baru.</p>
+</section>
+<section id="anatomy" class="wf-section"></section>
+</main>
+<footer class="wf-footer">Wireframe saja · PRD §6.10 · Tidak mengirim data atau analytics ke server.</footer>
+</body></html>

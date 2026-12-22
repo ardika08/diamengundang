@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Section Fitur Undangan Website</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="b.css">
+<link rel="stylesheet" href="anatomi.css">
+</head>
+<body>
+<div class="wf-top">
+  <h1>Wireframe · Section Fitur Undangan Website</h1>
+  <div class="ctl-group" role="group" aria-label="Varian layout">
+    <span class="ctl-label">Varian:</span>
+    <button type="button" data-variant="a" aria-pressed="true">A · Bento (rekomendasi)</button>
+    <button type="button" data-variant="b" aria-pressed="false">B · Daftar + pratinjau</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Jumlah fitur">
+    <span class="ctl-label">Fitur:</span>
+    <button type="button" data-count="4" aria-pressed="false">4</button>
+    <button type="button" data-count="6" aria-pressed="false">6</button>
+    <button type="button" data-count="10" aria-pressed="true">10</button>
+    <button type="button" data-count="12" aria-pressed="false">12</button>
+  </div>
+  <button type="button" id="btn-rm" aria-pressed="false">Pratinjau reduced-motion</button>
+  <button type="button" id="btn-pause" aria-pressed="false">Jeda animasi</button>
+</div>
+
+<section class="wf-section" id="sec-a">
+  <div class="wf-head"><span class="tag">A</span><h2>Desktop 1440px</h2><p>Varian A (rekomendasi): header kiri, lalu bento 12 kolom — 3 tile besar bermini-UI (RSVP, Countdown, QR Check-in) + tile ikon untuk sisanya. Latar section <code>#F8FAFC</code> di antara katalog (putih) dan FAQ (putih).</p></div>
+  <div class="wf-frame fw-1440"><div class="wf-scale"><div data-frame="desktop"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-b">
+  <div class="wf-head"><span class="tag">B</span><h2>Tablet 1024px</h2><p>Grid 12 kolom yang sama dengan padding 32px; tile besar menyusun ulang isinya (copy di atas, mini-UI di bawah) agar tetap terbaca.</p></div>
+  <div class="wf-frame fw-1024"><div class="wf-scale"><div data-frame="tablet"></div></div></div>
+</section>
+
+<section class="wf-section" id="sec-c">
+  <div class="wf-head"><span class="tag">C</span><h2>Mobile 390px</h2><p>Tile besar penuh satu kolom, tile ikon 2 kolom; sisa ganjil menjadi strip penuh. Pratinjau lebar asli tanpa skala: <code>?frame=mobile&amp;w=360</code> (opsional <code>&amp;variant=b</code>, <code>&amp;count=6</code>, <code>&amp;rm=1</code>).</p></div>
+  <div class="wf-row">
+    <div class="wf-frame fw-390"><div class="wf-scale"><div data-frame="mobile"></div></div></div>
+    <div class="wf-col-side">
+      <div class="wf-note"><b>Mobile.</b> Tile besar (RSVP, Countdown, QR Check-in) selebar penuh; tile ikon 2 kolom dengan tinggi mengikuti isi; jika jumlah tile ikon ganjil, tile terakhir menjadi strip selebar penuh sehingga tidak ada lubang. Tinggi section terukur tampil di frame D dan diperbarui mengikuti varian &amp; jumlah fitur.</div>
+      <div class="wf-note"><b>Varian B di mobile.</b> Daftar berubah menjadi akordeon: satu fitur terbuka pada satu waktu, tombol <code>aria-expanded</code>, pratinjau tampil sebaris di bawah deskripsi (bukan bingkai ponsel).</div>
+      <div class="wf-note"><b>Motion.</b> Tile masuk sekali (fade-up 14px, stagger 55ms) saat section terlihat; loop mini-UI hanya berjalan saat section terlihat; jeda / reduced motion = keadaan akhir statis.</div>
+    </div>
+  </div>
+</section>
+
+<section class="wf-section" id="sec-d">
+  <div class="wf-head"><span class="tag">D</span><h2>Anatomi: ukuran, state, motion, pemetaan CMS &amp; perilaku jumlah fitur</h2><p>Skala 1:1 ukuran desktop. Termasuk tinggi section terukur untuk frame A/B/C.</p></div>
+  <div class="wf-frame fw-1312"><div class="wf-scale"><div data-frame="anatomi"></div></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="anatomi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
