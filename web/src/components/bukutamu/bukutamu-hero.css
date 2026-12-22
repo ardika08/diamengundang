@@ -1,0 +1,92 @@
+/* /bukutamu hero: centered copy on top, a wide browser-window comparison slider below.
+   Reuses .hero* (lines, mark, actions, entrance) and the floating-label system; layout overrides live here. */
+.bkh { background: linear-gradient(to bottom, var(--color-white) 52%, var(--color-surface)); }
+.bkh .hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 56px; min-height: 0; padding-block: 88px 96px; }
+.bkh-head { display: grid; justify-items: center; text-align: center; width: 100%; padding-block: 8px; }
+.bkh .eyebrow { margin-bottom: 18px; }
+/* Two nowrap lines; 64px cap keeps line 2 ("tamu datang tanpa antre") well inside the 1280 container. */
+.bkh h1 { font-size: clamp(2.25rem, 1.2rem + 3vw, 4rem); }
+.bkh .hero-description { margin: 24px auto 0; max-width: 40rem; }
+.bkh .hero-actions { justify-content: center; margin-top: 36px; }
+.bkh .float-layer-hero { z-index: 2; }
+
+.bkh .hero-visual { justify-self: center; }
+.bkh-visual { width: 100%; max-width: 1040px; display: grid; justify-items: center; gap: 14px; }
+.bkh-window { width: 100%; overflow: hidden; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 1px 2px rgba(17, 19, 24, .04), 0 32px 64px -32px rgba(17, 19, 24, .28); }
+.bkh-window-bar { position: relative; display: flex; align-items: center; height: 36px; padding-inline: 14px; background: #F3F5F9; border-bottom: 1px solid var(--color-border); }
+.bkh-window-dots { display: flex; gap: 7px; }
+.bkh-window-dots i { width: 10px; height: 10px; border-radius: 50%; background: #D7DCE4; }
+.bkh-window-title { position: absolute; left: 50%; translate: -50% 0; font-size: 12px; font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+.bkh-frame { container-type: size; aspect-ratio: 16 / 10; }
+.bkh-frame:has(:focus-visible) { outline: 2px solid #005EFF; outline-offset: -2px; }
+/* The slider's own Before/After chips need a solid backing on top of light mocks and photos. */
+.bkh-frame > div[aria-hidden='true'] > span { background: rgba(17, 19, 24, .78); }
+.bkh-img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.bkh-caption { font-size: 13px; color: var(--color-muted); text-align: center; }
+
+/* The landing hero fades its visual on scroll; here the slider sits below the fold, so it only enters once. */
+.bkh .hero-visual { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bkh .hero-description { animation-delay: 400ms; }
+  .bkh .hero-actions { animation-delay: 520ms; }
+  .bkh .hero-visual { animation: hero-visual-in 760ms var(--ease) 360ms both; }
+}
+
+/* Mocks: one unit --u scales with the frame height (frame is a size container), so a wide frame stays legible. */
+.bkh-mock { --u: 1.1cqh; position: absolute; inset: 0; overflow: hidden; font-size: calc(2.3 * var(--u)); line-height: 1.25; }
+
+/* Sebelum: paper guestbook */
+.bkh-paper { background-color: #FBF8F1; color: #3b3a52; padding: calc(6 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) calc(11 * var(--u)); font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; background-image: repeating-linear-gradient(to bottom, transparent 0 calc(9 * var(--u)), rgba(86, 118, 170, .22) calc(9 * var(--u)) calc(9 * var(--u) + 1px)); background-position: 0 calc(19 * var(--u)); }
+.bkh-paper-margin { position: absolute; top: 0; bottom: 0; left: calc(8 * var(--u)); width: 1px; background: rgba(214, 90, 90, .45); }
+.bkh-paper-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: calc(3 * var(--u)); }
+.bkh-paper-title b { font-size: calc(3.8 * var(--u)); color: #2a2940; }
+.bkh-paper-title span { font-size: calc(2.2 * var(--u)); color: #6b6a80; }
+.bkh-paper-head, .bkh-paper-rows li { display: grid; grid-template-columns: calc(5 * var(--u)) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: calc(2 * var(--u)); }
+.bkh-paper-head { font-family: system-ui, sans-serif; font-size: calc(1.9 * var(--u)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #7a7893; height: calc(6.5 * var(--u)); border-bottom: 1.5px solid #3b3a52; }
+.bkh-paper-rows { list-style: none; margin: 0; padding: 0; }
+.bkh-paper-rows li { height: calc(9 * var(--u)); }
+.bkh-paper-rows li:nth-child(even) { transform: rotate(-.5deg); }
+.bkh-paper-no { color: #8c8aa3; }
+.bkh-paper-name { font-size: calc(2.8 * var(--u)); color: #25396b; white-space: nowrap; }
+.bkh-paper-addr { font-size: calc(2.3 * var(--u)); color: #4b4a63; white-space: nowrap; }
+.bkh-paper-sig { width: 100%; max-width: calc(16 * var(--u)); height: calc(5.5 * var(--u)); color: #25396b; }
+.bkh-paper-rows li.is-struck .bkh-paper-name, .bkh-paper-rows li.is-struck .bkh-paper-addr { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
+.bkh-paper-rows li.is-struck .bkh-paper-sig { color: #b24b4b; }
+.bkh-paper-smudge { position: absolute; right: calc(8 * var(--u)); bottom: calc(6 * var(--u)); width: calc(13 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 70, 40, .16), transparent); transform: rotate(-14deg); }
+
+/* Sesudah: Bukutamu Digital */
+.bkh-digital { display: grid; grid-template-columns: minmax(0, 1fr) calc(30 * var(--u)); gap: calc(3 * var(--u)); padding: calc(4.5 * var(--u)) calc(4.5 * var(--u)) calc(4.5 * var(--u)) calc(11 * var(--u)); background: #F5F7FB; font-family: var(--font-sans, system-ui, sans-serif); color: var(--color-heading, #111318); }
+.bkh-dg-main { background: #fff; border: 1px solid var(--color-border); border-radius: calc(2 * var(--u)); padding: calc(3.2 * var(--u)); display: flex; flex-direction: column; gap: calc(2.2 * var(--u)); min-width: 0; align-self: start; }
+.bkh-dg-head { display: flex; flex-direction: column; gap: calc(.4 * var(--u)); }
+.bkh-dg-head b { font-size: calc(3.4 * var(--u)); letter-spacing: -.01em; }
+.bkh-dg-head span { font-size: calc(2.1 * var(--u)); color: var(--color-muted); }
+.bkh-dg-chips { display: flex; gap: calc(1.4 * var(--u)); }
+.bkh-dg-chips span { padding: calc(.7 * var(--u)) calc(2 * var(--u)); border-radius: 999px; border: 1px solid var(--color-border); font-size: calc(1.9 * var(--u)); font-weight: 600; color: var(--color-body); white-space: nowrap; }
+.bkh-dg-chips .is-on { background: #005EFF; border-color: #005EFF; color: #fff; }
+.bkh-dg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(1.3 * var(--u)); }
+.bkh-dg-list li { display: grid; grid-template-columns: calc(5.4 * var(--u)) minmax(0, 1fr) auto calc(4.4 * var(--u)); align-items: center; gap: calc(2 * var(--u)); padding: calc(1.3 * var(--u)) calc(1.8 * var(--u)); border-radius: calc(1.4 * var(--u)); background: #F8FAFC; }
+.bkh-dg-av { display: grid; place-items: center; width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); border-radius: 50%; background: #E0ECFF; color: #0047C2; font-size: calc(1.9 * var(--u)); font-weight: 700; }
+.bkh-dg-name { font-size: calc(2.5 * var(--u)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bkh-dg-table { font-size: calc(2.1 * var(--u)); color: var(--color-muted); white-space: nowrap; }
+.bkh-dg-check { display: grid; place-items: center; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; border: 1.5px solid #CBD2DD; color: #fff; }
+.bkh-dg-check.is-here { background: #16A34A; border-color: #16A34A; }
+.bkh-dg-check svg { width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); }
+.bkh-dg-side { display: grid; align-content: start; gap: calc(3 * var(--u)); min-width: 0; }
+.bkh-dg-card { background: #fff; border: 1px solid var(--color-border); border-radius: calc(2 * var(--u)); padding: calc(2.6 * var(--u)); display: grid; justify-items: center; gap: calc(1.4 * var(--u)); }
+.bkh-dg-qrcard span, .bkh-dg-count span { font-size: calc(2 * var(--u)); font-weight: 600; color: var(--color-muted); }
+.bkh-qr { width: 100%; max-width: calc(19 * var(--u)); height: auto; aspect-ratio: 1; fill: #111318; }
+.bkh-dg-count b { font-size: calc(6.5 * var(--u)); line-height: 1; letter-spacing: -.03em; }
+.bkh-dg-count b i { font-style: normal; font-size: calc(3.2 * var(--u)); color: var(--color-muted); font-weight: 600; }
+
+@media (max-width: 899.98px) {
+  .bkh .hero-inner { row-gap: 40px; padding-block: 56px 64px; }
+  .bkh-window-bar { height: 28px; padding-inline: 10px; }
+  .bkh-window-dots i { width: 8px; height: 8px; }
+  .bkh-window { border-radius: 12px; }
+}
+@media (max-width: 639.98px) {
+  /* Second heading line may wrap at its space; "tanpa antre" (inline-block mark) stays together. */
+  .bkh .hero-line { white-space: normal; }
+  .bkh-frame { aspect-ratio: 4 / 3; }
+  .bkh-mock { --u: 1.05cqh; }
+}

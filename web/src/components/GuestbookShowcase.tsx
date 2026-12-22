@@ -32,7 +32,8 @@ function usePrefersReducedMotion() {
 type Counter = { el: HTMLElement; from: number; to: number; delay: number; dur: number }
 type ActiveMotion = { counters: Counter[]; dz: HTMLElement | null; dzName: string; dzWin: boolean; dzNext: number }
 
-export function GuestbookShowcase() {
+/** `page` = on /bukutamu itself: no self-link to /bukutamu, a single "Konsultasi" CTA. */
+export function GuestbookShowcase({ variant = 'landing' }: { variant?: 'landing' | 'page' }) {
   const rootRef = useRef<HTMLElement | null>(null)
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const tablistRef = useRef<HTMLDivElement | null>(null)
@@ -279,8 +280,12 @@ export function GuestbookShowcase() {
           <div>
             <p className="bt-lead">{GUESTBOOK_COPY.lead}</p>
             <div className="bt-ctas">
-              <Link className="bt-btn bt-btn-primary" to="/bukutamu">{GUESTBOOK_COPY.cta1}<GbIcon name="arrow" sw={2.2} /></Link>
-              <Link className="bt-btn bt-btn-ghost" to="/#form-lead" onClick={() => trackLeadClick('bukutamu')}>{GUESTBOOK_COPY.cta2}</Link>
+              {variant === 'landing'
+                ? <>
+                  <Link className="bt-btn bt-btn-primary" to="/bukutamu">{GUESTBOOK_COPY.cta1}<GbIcon name="arrow" sw={2.2} /></Link>
+                  <Link className="bt-btn bt-btn-ghost" to="/#form-lead" onClick={() => trackLeadClick('bukutamu')}>{GUESTBOOK_COPY.cta2}</Link>
+                </>
+                : <Link className="bt-btn bt-btn-primary" to="/#form-lead" onClick={() => trackLeadClick('bukutamu')}>{GUESTBOOK_COPY.cta2}<GbIcon name="arrow" sw={2.2} /></Link>}
             </div>
           </div>
         </header>

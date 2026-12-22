@@ -13,6 +13,7 @@ import { GoogleReviews } from './components/GoogleReviews'
 import { Faq } from './components/Faq'
 import { LeadForm } from './components/LeadForm'
 import { TemaPage } from './components/TemaPage'
+import { BukutamuPage } from './components/bukutamu/BukutamuPage'
 import { LegalPage } from './components/LegalPage'
 import { BookingPopup } from './components/booking/BookingPopup'
 import { BookingPage } from './components/booking/BookingPage'
@@ -79,5 +80,5 @@ function ProductPlaceholder({ title }: { title: string }) {
   return <section className="container placeholder"><h1>{title}</h1><p className="lead-text">Halaman sedang disiapkan. Katalog dan rincian layanan belum tersedia.</p><Button asChild variant="outline"><Link to="/">Kembali ke beranda</Link></Button></section>
 }
 export default function App() {
-  return <BrowserRouter><RouteFocus /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<ProductPlaceholder title="Bukutamu Digital" />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
+  return <BrowserRouter><RouteFocus /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<BukutamuPage />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
 }

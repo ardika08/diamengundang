@@ -68,6 +68,15 @@ export function trackCustomDesignClick() {
   send('custom_design_click', { page: 'tema' })
 }
 
+export function trackWhatsappExampleView(kind: 'official' | 'manual') {
+  send('wa_example_view', { kind })
+}
+
+/** /bukutamu pricing card → admin WhatsApp (new tab). `value` = the main price shown. */
+export function trackGuestbookPackageClick(p: { id: string; name: string; usher: 'tanpa' | 'pakai'; price: number }) {
+  send('guestbook_package_click', { package_id: p.id, package_name: p.name, usher: p.usher, value: p.price, currency: 'IDR' })
+}
+
 export type ThemeEvent = { id: string; name: string; category: string; price: number }
 
 export function trackCheckoutClick(theme: ThemeEvent) {

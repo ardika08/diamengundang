@@ -1,0 +1,10 @@
+/* /bukutamu "Harga" header (BukutamuPricing.tsx). Cards are Tailwind utilities in components/ui/pricing.tsx. Prefix .bkp- */
+.bkp-section { background: var(--color-white); }
+.bkp-head { max-width: 680px; margin: 0 auto 36px; text-align: center; }
+.bkp-eyebrow { margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--color-primary); }
+.bkp-section h2 { color: var(--color-heading); text-wrap: balance; }
+.bkp-lead { margin-top: 16px; font-size: var(--text-lead); line-height: 1.65; color: var(--color-body); text-wrap: pretty; }
+.bkp-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: var(--color-muted); text-align: left; }
+.bkp-chip { flex: none; padding: 2px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700; }
+/* ≥1024: the popular card is lifted 20px by the fanned layout; keep the header gap visually even. */
+@media (min-width: 1024px) { .bkp-section .pricing-track { padding-top: 20px; } }
