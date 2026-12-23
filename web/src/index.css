@@ -39,6 +39,20 @@
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--nav-h) + 16px); }
 body { margin: 0; background: var(--color-white); color: var(--color-body); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+/* Dot + trailing ring cursor (components/CursorDot.tsx). The fixed layer is its own stacking context, so the blend
+   mode sits on the layer: white + difference = the inverse of whatever is underneath (dark on white, light on navy). */
+.cursor-dot-layer { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity 160ms ease; }
+html.cursor-dot-on .cursor-dot-layer { opacity: 1; }
+html.cursor-dot-on.cursor-dot-text .cursor-dot-layer { opacity: 0; }
+html.cursor-dot-on:not(.cursor-dot-text), html.cursor-dot-on:not(.cursor-dot-text) * { cursor: none !important; }
+.cursor-dot, .cursor-ring { position: absolute; top: 0; left: 0; width: 0; height: 0; will-change: transform; }
+.cursor-dot span, .cursor-ring span { position: absolute; border-radius: 50%; transition: transform 200ms cubic-bezier(.2, .8, .2, 1); }
+.cursor-dot span { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; }
+.cursor-ring span { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid #fff; }
+html.cursor-dot-link .cursor-ring span { transform: scale(1.45); }
+html.cursor-dot-link .cursor-dot span { transform: scale(.5); }
+html.cursor-dot-down .cursor-ring span { transform: scale(.8); }
 a { color: inherit; text-decoration: none; }
 a[href], button, summary, select { cursor: pointer; }
 button { font: inherit; color: inherit; }

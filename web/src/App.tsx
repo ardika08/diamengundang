@@ -5,6 +5,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { AnnouncementBar } from './components/AnnouncementBar'
+import { CursorDot } from './components/CursorDot'
 import { Hero } from './components/Hero'
 import { ActivityTicker } from './components/ActivityTicker'
 import { Testimonials } from './components/Testimonials'
@@ -70,16 +71,28 @@ function SiteMeta() {
 }
 
 function RouteFocus() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  // Decided once per navigation (location key), so StrictMode's double effect run can't flip it.
+  const nav = useRef<{ key: string; path: string | null; samePage: boolean }>({ key: '', path: null, samePage: false })
   useEffect(() => {
+    if (nav.current.key !== key) nav.current = { key, path: pathname, samePage: nav.current.path === pathname }
+    const { samePage } = nav.current
     const target = hash ? document.getElementById(hash.slice(1)) : null
-    if (!target) { window.scrollTo(0, 0); return }
-    target.scrollIntoView()
+    const smooth = samePage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!target) {
+      // Unknown #id on the same page: stay put. "Home" clicked on / glides to the top.
+      if (!samePage || !hash) window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
+      return
+    }
+    // In-page anchor (e.g. navbar "Order Sekarang" on /): smooth scroll. New route or first load: jump.
+    const align = () => target.scrollIntoView(smooth ? { behavior: 'smooth', block: 'start' } : undefined)
+    align()
     target.focus({ preventScroll: true })
-    // Landing sections above the target load async (FAQ, reviews, catalog), which pushes the target
-    // down after the first scroll. Keep it aligned while the document height settles; stop as soon
-    // as the visitor scrolls or ~3.2s pass.
+    // Landing sections above the target load async (FAQ, reviews, catalog, lazy images), which pushes the
+    // target down after the scroll started. Re-aim whenever the document height changes; stop once height and
+    // scroll position have both been still for ~400ms, as soon as the visitor scrolls, or after ~4s.
     let lastHeight = document.documentElement.scrollHeight
+    let lastY = window.scrollY
     let stable = 0
     let elapsed = 0
     let timer = 0
@@ -95,12 +108,15 @@ function RouteFocus() {
     timer = window.setInterval(() => {
       elapsed += 80
       const height = document.documentElement.scrollHeight
-      if (height !== lastHeight) { lastHeight = height; stable = 0; target.scrollIntoView() }
+      const y = window.scrollY
+      if (height !== lastHeight) { lastHeight = height; stable = 0; align() }
+      else if (y !== lastY) stable = 0
       else stable += 1
-      if (stable >= 5 || elapsed >= 3200) stop()
+      lastY = y
+      if (stable >= 5 || elapsed >= 4000) stop()
     }, 80)
     return stop
-  }, [pathname, hash])
+  }, [pathname, hash, key])
   return null
 }
 function PendingSections() {
@@ -120,5 +136,5 @@ function ProductPlaceholder({ title }: { title: string }) {
   return <section className="container placeholder"><h1>{title}</h1><p className="lead-text">Halaman sedang disiapkan. Katalog dan rincian layanan belum tersedia.</p><Button asChild variant="outline"><Link to="/">Kembali ke beranda</Link></Button></section>
 }
 export default function App() {
-  return <BrowserRouter><SiteMeta /><RouteFocus /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<BukutamuPage />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
+  return <BrowserRouter><SiteMeta /><RouteFocus /><CursorDot /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<BukutamuPage />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
 }

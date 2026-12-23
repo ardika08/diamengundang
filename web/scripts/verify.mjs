@@ -2960,6 +2960,21 @@ for (const [label, name] of [['hero', 'Konsultasi Sekarang'], ['navbar', 'Order 
   await page.getByRole('link', { name, exact: true }).click()
   let ok = true
   try { await page.waitForFunction(() => location.hash === '#form-lead' && document.activeElement?.id === 'form-lead', null, { timeout: 5000 }) } catch { ok = false }
+  // In-page anchors scroll smoothly (App.tsx RouteFocus): it must be mid-way soon after the click, then settle.
+  // Re-aims while the freshly loaded page still changes height, so sample until it moved and then stood still 500ms.
+  const trail = await page.evaluate(() => new Promise(done => {
+    const start = scrollY, ys = [start]
+    let still = 0
+    const id = setInterval(() => {
+      const y = scrollY
+      still = y === ys[ys.length - 1] && y !== start ? still + 50 : 0
+      ys.push(y)
+      if (still >= 500 || ys.length > 120) { clearInterval(id); done(ys) }
+    }, 50)
+  }))
+  const final = trail[trail.length - 1]
+  const between = new Set(trail.filter(y => y > trail[0] + 50 && y < final - 50)).size
+  if (between < 2) failures.push(`lead form CTA ${label}: not a smooth scroll (${between} intermediate positions, final ${Math.round(final)})`)
   const m = await page.evaluate(() => {
     const sec = document.querySelector('#form-lead').getBoundingClientRect(), nav = document.querySelector('.site-header').getBoundingClientRect(), title = document.querySelector('#lead-title').getBoundingClientRect()
     return { hash: location.hash, path: location.pathname, active: document.activeElement?.id, secTop: Math.round(sec.top), navBottom: Math.round(nav.bottom), titleTop: Math.round(title.top), titleInView: title.top >= nav.bottom - 1 && title.top < innerHeight }

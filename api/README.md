@@ -57,6 +57,8 @@ node ../admin/scripts/verify-api.mjs   # browser E2E: site form → API → queu
   `CORS_ALLOWED_ORIGINS=https://diamengundang.id,https://www.diamengundang.id,https://admin.diamengundang.id`, `ADMIN_URL=https://admin.diamengundang.id`.
 - `php artisan migrate --force && php artisan storage:link && php artisan config:cache && php artisan route:cache`.
 - Admin account: `php artisan admin:create admin@diamengundang.id` (asks for the password; the local seed account is never created in production).
+- After any `.env` change: `php artisan config:cache && php artisan queue:restart`. A running worker keeps the config it started
+  with (locally: stop and start `queue:work` again), otherwise e.g. a newly filled `STARSENDER_API_KEY` is not used.
 - Queue worker under Supervisor/systemd: `php artisan queue:work --tries=1 --max-time=3600`. `--tries=1` on purpose: a retry could message the customer twice; failures are resent from the admin.
 - Frontend builds: `VITE_ADMIN_API_URL=https://api.diamengundang.id` (admin), `VITE_API_URL=https://api.diamengundang.id` (web: CMS bundle,
   reviews, and the lead form at `/api/leads` unless `VITE_LEAD_ENDPOINT` overrides it).
