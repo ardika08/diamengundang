@@ -1,21 +1,21 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, useBlocker, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Link2, Plus, SearchX, Trash2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ImagePlus, Link2, X } from 'lucide-react'
+import { BackLink, ChoiceCards, FeatureEditor, FormBar, PriceFields, RecordStates, SwitchRow, UnsavedGuard } from '../../components/form/form-kit'
 import { Button } from '../../components/ui/button'
 import { Card, CardHeader, CardTitle } from '../../components/ui/card'
 import { ConfirmDialog } from '../../components/ui/dialog'
 import { Field, TextareaField } from '../../components/ui/field'
-import { Alert, EmptyState, Skeleton, Spinner } from '../../components/ui/feedback'
+import { Alert } from '../../components/ui/feedback'
 import { useToast } from '../../components/ui/toast'
 import { ApiError, api, type AdminTheme, type ThemeCategory, type ThemeInput } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
+import { featureTexts, toFeatureItems, useRecord, type FeatureItem } from '../../lib/form'
 import { CATEGORY_HINT, PHOTO_FEATURES, THEME_CATEGORIES, THEME_FEATURE_SUGGESTIONS } from '../../lib/labels'
 import { cn, focusFirstInvalid, isHttpUrl } from '../../lib/utils'
-import { PriceView } from './theme-ui'
 
 const NAME_MAX = 60
 const DESC_MAX = 300
-const FEATURES_MAX = 20
 const COVER_MAX_MB = 2
 const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 /** Words that promise couple photos; Aesthetic themes must not use them (PRD §6.5). */
@@ -28,21 +28,18 @@ type Values = {
   discountPrice: string
   bestSeller: boolean
   description: string
-  features: Array<{ key: number; text: string }>
+  features: FeatureItem[]
   checkoutUrl: string
   demoUrl: string
 }
 type Errors = Partial<Record<'name' | 'category' | 'normalPrice' | 'discountPrice' | 'description' | 'checkoutUrl' | 'demoUrl' | 'cover', string>>
 
-let featureKey = 0
 const toValues = (t?: AdminTheme): Values => ({
   name: t?.name ?? '', category: t?.category ?? '', normalPrice: t ? String(t.normalPrice) : '', discountPrice: t?.discountPrice ? String(t.discountPrice) : '',
-  bestSeller: t?.bestSeller ?? false, description: t?.description ?? '', features: (t?.features ?? []).map(text => ({ key: ++featureKey, text })),
+  bestSeller: t?.bestSeller ?? false, description: t?.description ?? '', features: toFeatureItems(t?.features),
   checkoutUrl: t?.checkoutUrl ?? '', demoUrl: t?.demoUrl ?? '',
 })
-const snapshot = (v: Values) => JSON.stringify({ ...v, features: v.features.map(f => f.text.trim()).filter(Boolean) })
-const digits = (s: string) => s.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 10)
-const groupDigits = (s: string) => s.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const snapshot = (v: Values) => JSON.stringify({ ...v, features: featureTexts(v.features) })
 
 function validate(v: Values): Errors {
   const e: Errors = {}
@@ -59,37 +56,12 @@ function validate(v: Values): Errors {
   return e
 }
 
-type Load = { state: 'loading' } | { state: 'missing' } | { state: 'error'; message: string } | { state: 'ready'; theme?: AdminTheme }
-
 /** Create (/themes/new) and edit (/themes/:id) a theme. Unsaved changes are guarded on navigation and reload. */
 export function ThemeFormPage() {
   const { id } = useParams()
-  const isNew = !id
-  const [load, setLoad] = useState<Load>(isNew ? { state: 'ready' } : { state: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-  const { expire } = useAuth()
-
-  useEffect(() => {
-    if (!id) return
-    let alive = true
-    api.getTheme(id).then(theme => { if (alive) setLoad({ state: 'ready', theme }) }).catch(err => {
-      if (!alive) return
-      if (err instanceof ApiError && err.kind === 'unauthorized') return expire()
-      if (err instanceof ApiError && err.kind === 'not_found') return setLoad({ state: 'missing' })
-      setLoad({ state: 'error', message: err instanceof ApiError ? err.message : 'Tema gagal dimuat.' })
-    })
-    return () => { alive = false }
-  }, [id, attempt, expire])
-
-  const back = <Link to="/themes" className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-primary"><ArrowLeft className="size-4" aria-hidden="true" />Semua tema</Link>
-  if (load.state === 'loading') return <>{back}<div aria-hidden="true" className="grid gap-4"><Skeleton className="h-8 w-56" /><Card className="grid gap-4 p-5">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-10" />)}</Card></div><p role="status" className="sr-only">Memuat tema…</p></>
-  if (load.state === 'missing') return <>{back}<h1 className="sr-only">Tema tidak ditemukan</h1><Card><EmptyState icon={<SearchX />} title="Tema tidak ditemukan">Tema ini mungkin sudah dihapus.</EmptyState></Card></>
-  if (load.state === 'error') return (
-    <>{back}<h1 className="mb-4 text-2xl font-extrabold tracking-[-.03em]">Edit tema</h1>
-      <Alert tone="danger" className="items-center"><span><b>{load.message}</b> Periksa koneksi lalu coba lagi.</span><Button variant="outline" size="sm" className="ml-2" onClick={() => { setLoad({ state: 'loading' }); setAttempt(a => a + 1) }}>Coba lagi</Button></Alert>
-    </>
-  )
-  return <ThemeForm key={load.theme?.id ?? 'new'} theme={load.theme} back={back} />
+  const { load, retry } = useRecord(id, api.getTheme, 'Tema gagal dimuat.')
+  const back = <BackLink to="/themes">Semua tema</BackLink>
+  return <RecordStates load={load} retry={retry} back={back} noun="tema">{theme => <ThemeForm key={theme?.id ?? 'new'} theme={theme} back={back} />}</RecordStates>
 }
 
 function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
@@ -106,18 +78,8 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const leaving = useRef(false)
-  const catErrId = useId()
 
   const dirty = snapshot(v) !== snapshot(initial) || cover !== null
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
-
-  useEffect(() => {
-    if (!dirty) return
-    const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault() }
-    addEventListener('beforeunload', onUnload)
-    return () => removeEventListener('beforeunload', onUnload)
-  }, [dirty])
-
   const previewUrl = cover && cover !== 'remove' ? cover.preview : null
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
 
@@ -146,7 +108,7 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
     const input: ThemeInput = {
       name: v.name.trim(), category: v.category as ThemeCategory, normalPrice: Number(v.normalPrice),
       discountPrice: v.discountPrice ? Number(v.discountPrice) : null, bestSeller: v.bestSeller, description: v.description.trim(),
-      features: v.features.map(f => f.text.trim()).filter(Boolean), checkoutUrl: v.checkoutUrl.trim(), demoUrl: v.demoUrl.trim() || null,
+      features: featureTexts(v.features), checkoutUrl: v.checkoutUrl.trim(), demoUrl: v.demoUrl.trim() || null,
       ...(cover === 'remove' ? { cover: 'remove' as const } : cover ? { cover: cover.file } : {}),
     }
     setSaving(true)
@@ -182,6 +144,7 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
 
   const photoClaim = v.category === 'Aesthetic' && (PHOTO_WORDS.test(v.description) || v.features.some(f => PHOTO_FEATURES.has(f.text.trim()) || PHOTO_WORDS.test(f.text)))
   const currentCover = cover === 'remove' ? null : previewUrl ?? theme?.coverUrl ?? null
+  const suggestions = THEME_FEATURE_SUGGESTIONS.filter(s => !(v.category === 'Aesthetic' && PHOTO_FEATURES.has(s)))
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} className="pb-24">
@@ -194,25 +157,10 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
           <CardHeader><CardTitle>Informasi tema</CardTitle></CardHeader>
           <div className="grid gap-5 p-5 max-sm:p-4">
             <Field label="Nama tema" value={v.name} maxLength={NAME_MAX + 20} onChange={e => set('name', e.target.value)} error={errors.name} hint="Tampil di kartu katalog dan modal detail." required />
-
-            <fieldset className="grid gap-2">
-              <legend className="mb-1.5 text-[13px] font-semibold text-foreground">Kategori</legend>
-              <div className="grid gap-2 md:grid-cols-3">
-                {THEME_CATEGORIES.map((c, i) => (
-                  <label key={c} className={cn('flex min-h-11 cursor-pointer gap-2.5 rounded-xl border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary', errors.category ? 'border-danger' : 'border-border hover:border-border-strong')}>
-                    <input type="radio" name="category" value={c} checked={v.category === c} onChange={() => set('category', c)} className="mt-0.5 size-[18px] shrink-0 accent-primary outline-none"
-                      aria-invalid={errors.category && i === 0 ? true : undefined} aria-describedby={errors.category ? catErrId : undefined} />
-                    <span className="min-w-0"><b className="block font-semibold text-foreground">{c}</b><span className="text-[12.5px] text-muted">{CATEGORY_HINT[c]}</span></span>
-                  </label>
-                ))}
-              </div>
-              {errors.category && <p id={catErrId} className="flex items-center gap-1.5 text-[12.5px] text-danger"><AlertTriangle className="size-3.5" aria-hidden="true" />{errors.category}</p>}
-            </fieldset>
-
+            <ChoiceCards legend="Kategori" name="category" value={v.category} onChange={c => set('category', c)} error={errors.category}
+              options={THEME_CATEGORIES.map(c => ({ value: c, label: c, hint: CATEGORY_HINT[c] }))} />
             <TextareaField label="Deskripsi" rows={4} maxLength={DESC_MAX} value={v.description} onChange={e => set('description', e.target.value)} error={errors.description} hint="Tampil di modal detail tema." required />
-
-            <FeatureEditor features={v.features} category={v.category} onChange={f => set('features', f)} />
-
+            <FeatureEditor features={v.features} onChange={f => set('features', f)} suggestions={suggestions} hint="tampil sebagai daftar di modal detail" placeholder="Mis. RSVP tamu online" />
             {photoClaim && (
               <Alert tone="danger" role="status">
                 <b>Tema Aesthetic tidak memakai foto mempelai.</b> Hapus janji foto, galeri, atau love story dari deskripsi dan fitur, atau pilih kategori Platinum/Exclusive.
@@ -243,17 +191,8 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
           <Card>
             <CardHeader><CardTitle>Harga</CardTitle></CardHeader>
             <div className="grid gap-4 p-5 max-sm:p-4">
-              <Field label="Harga normal" prefix="Rp" inputMode="numeric" value={groupDigits(v.normalPrice)} onChange={e => set('normalPrice', digits(e.target.value))} error={errors.normalPrice} required />
-              <Field label="Harga diskon" optional prefix="Rp" inputMode="numeric" value={groupDigits(v.discountPrice)} onChange={e => set('discountPrice', digits(e.target.value))} error={errors.discountPrice} hint="Kosongkan bila tidak ada diskon." />
-              <div className="rounded-xl bg-background p-3.5">
-                <p className="mb-1 text-[12px] font-semibold text-muted">Tampil di situs</p>
-                {Number(v.normalPrice) > 0 ? <PriceView normal={Number(v.normalPrice)} discount={v.discountPrice ? Number(v.discountPrice) : null} size="lg" /> : <p className="text-muted">Isi harga normal.</p>}
-              </div>
-              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border px-3.5 py-2.5">
-                <span><b className="block font-semibold text-foreground">Best Seller</b><span className="text-[12.5px] text-muted">Tampilkan badge di kartu tema.</span></span>
-                <input type="checkbox" role="switch" checked={v.bestSeller} onChange={e => set('bestSeller', e.target.checked)}
-                  className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-white before:shadow before:transition-transform before:content-[''] checked:bg-primary checked:before:translate-x-5" />
-              </label>
+              <PriceFields normal={v.normalPrice} discount={v.discountPrice} onNormal={x => set('normalPrice', x)} onDiscount={x => set('discountPrice', x)} errors={{ normal: errors.normalPrice, discount: errors.discountPrice }} />
+              <SwitchRow label="Best Seller" hint="Tampilkan badge di kartu tema." checked={v.bestSeller} onChange={x => set('bestSeller', x)} />
             </div>
           </Card>
 
@@ -267,83 +206,11 @@ function ThemeForm({ theme, back }: { theme?: AdminTheme; back: ReactNode }) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur-md lg:left-[264px]">
-        <div className="flex max-w-[1280px] items-center gap-2 px-4 py-3 lg:px-7">
-          {theme && <Button type="button" variant="ghost" className="text-danger hover:bg-danger-soft hover:text-danger max-sm:size-10 max-sm:p-0" onClick={() => setConfirmDelete(true)} aria-label="Hapus tema"><Trash2 aria-hidden="true" /><span className="max-sm:hidden">Hapus</span></Button>}
-          <span className="ml-auto text-[12.5px] text-muted max-sm:hidden" aria-live="polite">{dirty ? 'Ada perubahan yang belum disimpan' : ''}</span>
-          <Button asChild variant="outline" className="max-sm:ml-auto"><Link to="/themes">Batal</Link></Button>
-          <Button type="submit" disabled={saving} aria-busy={saving}>{saving && <Spinner />}{saving ? 'Menyimpan…' : theme ? 'Simpan perubahan' : 'Simpan tema'}</Button>
-        </div>
-      </div>
-
-      <ConfirmDialog open={blocker.state === 'blocked'} onOpenChange={o => { if (!o) blocker.reset?.() }} title="Buang perubahan?" confirmLabel="Buang perubahan" cancelLabel="Tetap di sini" onConfirm={() => blocker.proceed?.()}>
-        <p>Perubahan di form ini belum disimpan dan akan hilang.</p>
-      </ConfirmDialog>
+      <FormBar dirty={dirty} saving={saving} cancelTo="/themes" submitLabel={theme ? 'Simpan perubahan' : 'Simpan tema'} onDelete={theme ? () => setConfirmDelete(true) : undefined} deleteLabel="Hapus tema" />
+      <UnsavedGuard when={dirty} leaving={leaving} />
       <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete} title="Hapus tema ini?" confirmLabel="Hapus tema" busy={deleting} onConfirm={() => void onDelete()}>
         <p>Tema <b className="text-foreground">{theme?.name}</b> hilang dari katalog situs dan tidak bisa dikembalikan.</p>
       </ConfirmDialog>
     </form>
-  )
-}
-
-function FeatureEditor({ features, category, onChange }: { features: Values['features']; category: Values['category']; onChange: (f: Values['features']) => void }) {
-  const listRef = useRef<HTMLOListElement>(null)
-  const focusAt = (i: number) => requestAnimationFrame(() => listRef.current?.querySelectorAll('input')[i]?.focus())
-  const used = new Set(features.map(f => f.text.trim()))
-  const suggestions = THEME_FEATURE_SUGGESTIONS.filter(s => !used.has(s) && !(category === 'Aesthetic' && PHOTO_FEATURES.has(s)))
-  const full = features.length >= FEATURES_MAX
-
-  const add = (text = '', at = features.length) => {
-    if (full) return
-    const next = [...features]
-    next.splice(at, 0, { key: ++featureKey, text })
-    onChange(next)
-    if (!text) focusAt(at)
-  }
-  const move = (i: number, d: -1 | 1) => {
-    const next = [...features];
-    [next[i], next[i + d]] = [next[i + d], next[i]]
-    onChange(next)
-    requestAnimationFrame(() => listRef.current?.querySelector<HTMLButtonElement>(`[data-fmove="${next[i + d].key}:${d}"]:not(:disabled)`)?.focus())
-  }
-  const remove = (i: number) => { onChange(features.filter((_, k) => k !== i)); focusAt(Math.max(0, i - 1)) }
-  const onKey = (e: KeyboardEvent<HTMLInputElement>, i: number) => {
-    if (e.key === 'Enter') { e.preventDefault(); add('', i + 1) }
-    if (e.key === 'Backspace' && !e.currentTarget.value && features.length > 0) { e.preventDefault(); remove(i) }
-  }
-
-  return (
-    <fieldset className="grid gap-2">
-      <legend className="mb-1.5 text-[13px] font-semibold text-foreground">Fitur <span className="font-normal text-muted">(tampil sebagai daftar di modal detail)</span></legend>
-      {features.length > 0 && (
-        <ol ref={listRef} className="grid gap-2">
-          {features.map((f, i) => (
-            <li key={f.key} className="flex items-center gap-1.5">
-              <span className="w-5 text-right text-[12.5px] text-muted tabular-nums" aria-hidden="true">{i + 1}.</span>
-              <input value={f.text} aria-label={`Fitur ${i + 1}`} maxLength={80} placeholder="Mis. RSVP tamu online"
-                onChange={e => onChange(features.map(x => x.key === f.key ? { ...x, text: e.target.value } : x))} onKeyDown={e => onKey(e, i)}
-                className="h-10 min-w-0 flex-1 rounded-[10px] border border-border-strong bg-card px-3 text-foreground outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,94,255,.14)]" />
-              <Button type="button" variant="ghost" size="icon" className="max-sm:hidden" data-fmove={`${f.key}:-1`} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Naikkan fitur ${i + 1}`}><ArrowUp aria-hidden="true" /></Button>
-              <Button type="button" variant="ghost" size="icon" className="max-sm:hidden" data-fmove={`${f.key}:1`} disabled={i === features.length - 1} onClick={() => move(i, 1)} aria-label={`Turunkan fitur ${i + 1}`}><ArrowDown aria-hidden="true" /></Button>
-              <Button type="button" variant="ghost" size="icon" onClick={() => remove(i)} aria-label={`Hapus fitur ${i + 1}`}><X aria-hidden="true" /></Button>
-            </li>
-          ))}
-        </ol>
-      )}
-      <div><Button type="button" variant="outline" size="sm" className="min-h-10" disabled={full} onClick={() => add()}><Plus aria-hidden="true" />Tambah fitur</Button>
-        {full && <span className="ml-2 text-[12.5px] text-muted">Maksimal {FEATURES_MAX} fitur.</span>}</div>
-      {suggestions.length > 0 && !full && (
-        <div className="mt-1">
-          <p className="mb-1.5 text-[12.5px] text-muted">Fitur yang sudah dipakai di situs:</p>
-          <div className="flex flex-wrap gap-1.5">
-            {suggestions.map(s => (
-              <button key={s} type="button" onClick={() => add(s)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-border-strong px-2.5 text-[12.5px] font-medium text-body hover:border-primary hover:text-primary">
-                <Plus className="size-3.5" aria-hidden="true" /><span className="sr-only">Tambah fitur </span>{s}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </fieldset>
   )
 }

@@ -72,6 +72,18 @@ export function isHttpUrl(v: string) {
   try { return ['http:', 'https:'].includes(new URL(v).protocol) } catch { return false }
 }
 
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+// Same rule as web/src/lib/instagram.ts: post / reel / reels / tv permalinks, query/hash dropped.
+const IG_PERMALINK = /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(p|reels?|tv)\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/i
+/** Canonical https://www.instagram.com/<kind>/<id>/ or null when it is not a post/reel permalink. */
+export function normalizeInstagramUrl(raw?: string | null) {
+  const m = raw?.trim().match(IG_PERMALINK)
+  if (!m) return null
+  const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase()
+  return `https://www.instagram.com/${kind}/${m[2]}/`
+}
+
 /** Focus the first invalid control inside a container (after client or server validation). */
 export function focusFirstInvalid(root: ParentNode | null) {
   requestAnimationFrame(() => (root?.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus())

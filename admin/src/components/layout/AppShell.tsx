@@ -9,11 +9,17 @@ import { Button } from '../ui/button'
 import { BadgeProvider } from './badges'
 import { SidebarContent } from './Sidebar'
 
+const CONTENT_NOUN: Record<string, string> = { '/content/activity': 'aktivitas', '/content/testimonials': 'testimoni', '/content/features': 'fitur', '/content/faq': 'pertanyaan' }
+
 /** Third breadcrumb for module sub-pages (detail/new/edit). */
 function subLabel(path: string, pathname: string) {
   if (pathname === path) return null
   if (path === '/leads') return 'Detail lead'
   if (path === '/themes') return pathname === '/themes/new' ? 'Tambah tema' : 'Edit tema'
+  if (path === '/guestbook-packages') return pathname === '/guestbook-packages/new' ? 'Tambah paket' : 'Edit paket'
+  if (path === '/content/pages') return 'Edit halaman'
+  const noun = CONTENT_NOUN[path]
+  if (noun) return pathname === `${path}/new` ? `Tambah ${noun}` : `Edit ${noun}`
   return null
 }
 

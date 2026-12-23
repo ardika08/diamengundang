@@ -1,9 +1,11 @@
 import {
   ApiError,
-  type AdminApi, type AdminTheme, type AdminUser, type DashboardData, type FailedLead, type LeadDetail, type LeadFilter,
+  type AdminApi, type AdminPackage, type PackageInput, type UsherMode, type AdminTheme,
+  type ContentFields, type ContentInput, type ContentKind, type ContentRecord, type FooterContent, type MiniUiKey, type ProductPage, type AdminUser, type DashboardData, type FailedLead, type LeadDetail, type LeadFilter,
   type LeadSource, type LeadStatus, type LeadSummary, type MessageChannel, type MessageLog, type ThemeCategory, type ThemeInput,
 } from './types'
 import { buildXlsx } from './xlsx'
+import { normalizeInstagramUrl } from '../utils'
 
 /**
  * DEV-ONLY mock of the Laravel admin API (never bundled into a production build: see api/index.ts).
@@ -184,6 +186,154 @@ function findTheme(id: string) {
   return t
 }
 
+/* ---------------------------------------------------------------- guestbook packages */
+
+// Same invented sample packages as web/src/data/bukutamu-pricing.ts (PRICING_IS_PLACEHOLDER) until the owner sends real data.
+const PKG_SEED: Array<[UsherMode, string, string, number, number | null, boolean, string[]]> = [
+  ['tanpa', 'Basic', 'Contoh paket untuk acara kecil.', 500000, 350000, false, ['QR Code Check-in', 'Dashboard', 'Laporan Export']],
+  ['tanpa', 'Gold', 'Contoh paket paling lengkap untuk resepsi.', 1200000, 900000, true, ['QR Code Check-in', 'Dashboard', 'Laporan Export', 'WhatsApp Official', 'Souvenir Management']],
+  ['tanpa', 'Platinum', 'Contoh paket dengan semua fitur.', 2000000, null, false, ['Semua fitur Gold', 'Selfie Check-in', 'Layar Sapa', 'Table Management', 'Doorprize']],
+  ['pakai', 'Usher Basic', 'Contoh paket dengan usher untuk acara kecil.', 1000000, 750000, false, ['QR Code Check-in', 'Dashboard', 'Laporan Export', 'Portal Usher']],
+  ['pakai', 'Usher Gold', 'Contoh paket dengan usher untuk resepsi.', 2200000, 1800000, true, ['QR Code Check-in', 'Dashboard', 'Laporan Export', 'WhatsApp Official', 'Souvenir Management', 'Portal Usher']],
+  ['pakai', 'Usher Platinum', 'Contoh paket dengan usher dan semua fitur.', 3500000, null, false, ['Semua fitur Usher Gold', 'Selfie Check-in', 'Layar Sapa', 'Table Management', 'Doorprize']],
+]
+let packages: AdminPackage[] = PKG_SEED.map(([usherMode, name, description, normalPrice, discountPrice, popular, features], i) => ({
+  id: `p-${usherMode}-${slug(name)}`, usherMode, name, description, normalPrice, discountPrice, popular, features,
+  order: (i % 3) + 1, updatedAt: ago((i + 2) * 1440),
+}))
+const sortPackages = (list: AdminPackage[]) => [...list].sort((a, b) => a.usherMode.localeCompare(b.usherMode) * -1 || a.order - b.order)
+/** Renumber `order` 1..n inside each mode, keeping the current relative order. */
+function renumber(list: AdminPackage[]) {
+  return (['tanpa', 'pakai'] as const).flatMap(m => list.filter(p => p.usherMode === m).sort((a, b) => a.order - b.order).map((p, i) => ({ ...p, order: i + 1 })))
+}
+function findPackage(id: string) {
+  const p = packages.find(x => x.id === id)
+  if (!p) throw new ApiError('not_found', 'Paket tidak ditemukan. Mungkin sudah dihapus.')
+  return p
+}
+function validatePackage(input: PackageInput, id?: string) {
+  const fields: Record<string, string> = {}
+  if (packages.some(p => p.id !== id && p.usherMode === input.usherMode && p.name.trim().toLowerCase() === input.name.trim().toLowerCase())) fields.name = 'Nama paket sudah dipakai di mode ini.'
+  if (input.discountPrice !== null && input.discountPrice >= input.normalPrice) fields.discountPrice = 'Harga diskon harus lebih kecil dari harga normal.'
+  if (Object.keys(fields).length) throw new ApiError('validation', 'Periksa isian yang ditandai.', fields)
+}
+
+/* ---------------------------------------------------------------- content lists */
+
+// Same placeholder records as web/src/data/{recent-activity,testimonials,features,faqs}.ts (invented names, approved FAQ seed copy).
+type AnyRecord = ContentRecord<ContentKind>
+const stamp = (i: number) => ago((i + 3) * 1440)
+const ACTIVITY_SEED: Array<[string, string, ThemeCategory]> = [
+  ['Raka & Nadia', 'Tema Garden 001', 'Aesthetic'], ['Bima & Sekar', 'Tema Royal Jawa', 'Exclusive'], ['Fajar & Laras', 'Tema Serene', 'Platinum'],
+  ['Dimas & Ayu', 'Tema Vintage Jawa 002', 'Aesthetic'], ['Arga & Kirana', 'Tema Minang 02', 'Exclusive'], ['Yoga & Citra', 'Tema Garden 003', 'Aesthetic'],
+  ['Reza & Anisa', 'Tema Monochrome', 'Platinum'], ['Galih & Puspa', 'Tema Sunda Klasik', 'Exclusive'], ['Hanif & Tiara', 'Tema Botanical', 'Platinum'],
+  ['Ilham & Wulan', 'Tema Garden 001', 'Aesthetic'],
+]
+const TESTI_SEED: Array<[string, string]> = [
+  ['Nadia & Raka', 'Undangannya cantik, tamu gampang membukanya.'], ['Diandra & Bayu', 'Buku tamu digitalnya bikin acara lebih rapi.'],
+  ['Salsa & Arga', 'Fitur RSVP membantu kami menghitung tamu.'], ['Kirana & Dimas', 'Tampilannya elegan di semua perangkat.'],
+  ['Intan & Reza', 'Semua informasi acara ada dalam satu tautan.'], ['Alya & Fajar', 'Tamu cukup buka satu tautan untuk semuanya.'],
+]
+const FEATURE_SEED: Array<[MiniUiKey | null, string, string, string]> = [
+  ['rsvp', 'heart', 'RSVP & Ucapan', 'Tamu konfirmasi hadir atau berhalangan, lalu menulis ucapan. Rekap kehadiran tersimpan otomatis.'],
+  ['countdown', 'calendar', 'Countdown Timer', 'Hitung mundur menuju hari acara, lengkap dengan tanggal dan jam akad.'],
+  ['qr', 'qr', 'QR Check-in', 'Scan QR di pintu masuk, nama tamu langsung tercatat di buku tamu digital.'],
+  [null, 'pin', 'Google Maps', 'Lokasi acara yang bisa langsung dibuka tamu di peta.'],
+  [null, 'music', 'Musik', 'Musik latar yang menemani tamu saat membuka undangan.'],
+  [null, 'images', 'Photo Gallery', 'Galeri hingga 25 foto untuk menampilkan momen berdua.'],
+  [null, 'book', 'Love Story', 'Cerita singkat perjalanan kalian, ditampilkan berurutan.'],
+  [null, 'gift', 'Wedding Gift', 'Amplop digital untuk tamu yang ingin mengirim hadiah.'],
+  [null, 'shirt', 'Dresscode', 'Panduan busana dan palet warna untuk tamu yang hadir.'],
+  [null, 'send', 'Kirim via WhatsApp', 'Satu tautan undangan untuk semua tamu, dibagikan lewat WhatsApp.'],
+]
+const FAQ_SEED: Array<[string, string]> = [
+  ['Berapa lama undangan selesai dibuat?', 'Setelah pembayaran berhasil, kamu bisa langsung membuat undangan sendiri. Cukup isi data mempelai dan detail acara, dan undangan siap dibagikan dalam 5–10 menit.'],
+  ['Apa perbedaan kategori Aesthetic, Platinum, dan Exclusive?', 'Ketiganya dibedakan dari pemakaian foto dan animasi. Aesthetic tanpa foto mempelai, Platinum memakai foto tanpa animasi, dan Exclusive memakai foto sekaligus animasi.'],
+  ['Apakah undangan bisa direvisi?', 'Bisa. Kamu bebas mengubah isi undangan sepuasnya, kapan saja, sampai hari acara.'],
+  ['Apakah warna dan ornamen tema bisa diubah?', 'Warna, ornamen, dan elemen desain tema tidak bisa diubah sendiri. Kalau ingin tampilan yang berbeda, hubungi admin untuk memesan paket custom desain.'],
+  ['Apakah tema bisa diganti setelah membeli?', 'Bisa, selama tema baru masih dalam kategori yang sama dengan tema yang kamu beli.'],
+  ['Berapa lama undangan bisa diakses?', 'Undangan tetap aktif tanpa batas waktu selama layanan Diamengundang beroperasi.'],
+  ['Metode pembayaran apa saja yang tersedia?', 'Pembayaran diproses melalui payment gateway, jadi tersedia banyak pilihan, termasuk QRIS. Semua metode yang bisa dipakai akan tampil di halaman pembayaran.'],
+  ['Apakah ada batasan jumlah tamu dan foto?', 'Jumlah tamu undangan tidak dibatasi. Untuk kategori Platinum dan Exclusive, kamu bisa mengunggah hingga 25 foto, termasuk foto profil mempelai.'],
+  ['Apa yang dibutuhkan untuk memakai Bukutamu Digital?', 'Cukup ponsel untuk memindai QR code tamu di lokasi acara. Kalau ingin lebih praktis, tersedia paket lengkap dengan petugas dan perangkat dari tim Diamengundang.'],
+]
+const content: { [K in ContentKind]: ContentRecord<K>[] } = {
+  activity: ACTIVITY_SEED.map(([couple, theme, category], i) => ({ id: `a-${i + 1}`, couple, theme, category, active: true, order: i + 1, updatedAt: stamp(i) })),
+  testimonials: TESTI_SEED.map(([name, quote], i) => ({ id: `t-${i + 1}`, instagramUrl: null, handle: '@namaartis', name, quote, posterUrl: null, active: true, order: i + 1, updatedAt: stamp(i) })),
+  features: FEATURE_SEED.map(([featureKey, icon, title, description], i) => ({ id: `f-${i + 1}`, featureKey, icon, title, description, order: i + 1, updatedAt: stamp(i) })),
+  faq: FAQ_SEED.map(([question, answer], i) => ({ id: `q-${i + 1}`, question, answer, context: 'landing' as const, order: i + 1, updatedAt: stamp(i) })),
+}
+const CONTENT_NOUN: Record<ContentKind, string> = { activity: 'Aktivitas', testimonials: 'Testimoni', features: 'Fitur', faq: 'Pertanyaan' }
+/** FAQ order is per context; other lists have one scope. */
+const scopeOf = (kind: ContentKind, r: AnyRecord) => kind === 'faq' ? (r as ContentRecord<'faq'>).context : 'all'
+const contentList = (kind: ContentKind) => content[kind] as AnyRecord[]
+function setContentList(kind: ContentKind, list: AnyRecord[]) {
+  // renumber 1..n inside each scope, keeping relative order
+  const scopes = [...new Set(list.map(r => scopeOf(kind, r)))]
+  ;(content as Record<ContentKind, AnyRecord[]>)[kind] = scopes.flatMap(s => list.filter(r => scopeOf(kind, r) === s).sort((a, b) => a.order - b.order).map((r, i) => ({ ...r, order: i + 1 })))
+}
+function findContent(kind: ContentKind, id: string) {
+  const r = contentList(kind).find(x => x.id === id)
+  if (!r) throw new ApiError('not_found', `${CONTENT_NOUN[kind]} tidak ditemukan. Mungkin sudah dihapus.`)
+  return r
+}
+/** Server-side checks the form can't do alone (uniqueness), plus a re-check of the Instagram permalink. */
+function normalizeContent<K extends ContentKind>(kind: K, input: ContentInput<K>, id?: string, prev?: AnyRecord): ContentFields[K] {
+  const fields: Record<string, string> = {}
+  const others = contentList(kind).filter(r => r.id !== id)
+  let out: ContentFields[ContentKind]
+  if (kind === 'testimonials') {
+    const t = input as ContentInput<'testimonials'>
+    const url = t.instagramUrl ? normalizeInstagramUrl(t.instagramUrl) : null
+    if (t.instagramUrl && !url) fields.instagramUrl = 'Bukan tautan post atau reel Instagram.'
+    const oldPoster = (prev as ContentRecord<'testimonials'> | undefined)?.posterUrl ?? null
+    const { poster, ...rest } = t
+    out = { ...rest, instagramUrl: url, posterUrl: poster instanceof File ? URL.createObjectURL(poster) : poster === 'remove' ? null : oldPoster }
+  } else out = { ...(input as ContentFields[ContentKind]) }
+  if (kind === 'features') {
+    const f = out as ContentFields['features']
+    const dupe = f.featureKey && (others as ContentRecord<'features'>[]).find(r => r.featureKey === f.featureKey)
+    if (dupe) fields.featureKey = `Mini-UI ini sudah dipakai fitur ${dupe.title}.`
+  }
+  if (kind === 'faq') {
+    const q = out as ContentFields['faq']
+    if ((others as ContentRecord<'faq'>[]).some(r => r.context === q.context && r.question.trim().toLowerCase() === q.question.trim().toLowerCase())) fields.question = 'Pertanyaan ini sudah ada di halaman yang sama.'
+  }
+  if (Object.keys(fields).length) throw new ApiError('validation', 'Periksa isian yang ditandai.', fields)
+  return out as ContentFields[K]
+}
+let contentSeq = 100
+
+let footer: FooterContent = {
+  tagline: 'Undangan website dan bukutamu digital untuk hari istimewamu.',
+  whatsapp: '085924540663', email: 'diamengundang@gmail.com',
+  address: 'Jl. Kediri Raya No. 2, Uwung Jaya, Cibodas, Kota Tangerang, Banten, Indonesia', mapsUrl: 'https://maps.app.goo.gl/mjH8eWLpWKMVzvxi8',
+  instagramUrl: 'https://www.instagram.com/diamengundang/', tiktokUrl: 'https://www.tiktok.com/@diamengundang',
+  groups: [
+    { id: 'produk', title: 'Produk', links: [{ label: 'Undangan Digital', url: '/tema' }, { label: 'Bukutamu Digital', url: '/bukutamu' }] },
+    { id: 'jelajahi', title: 'Jelajahi', links: [{ label: 'Testimoni', url: '/#testimoni' }, { label: 'Katalog', url: '/#katalog' }, { label: 'FAQ', url: '/#faq' }, { label: 'Konsultasi', url: '/#form-lead' }] },
+    { id: 'legal', title: 'Legal', links: [{ label: 'Kebijakan Privasi', url: '/privacy-policy' }, { label: 'Syarat & Ketentuan', url: '/terms-and-conditions' }] },
+  ],
+  copyright: 'Copyright ©{year} All rights reserved | Diamengundang',
+  updatedAt: ago(9 * 1440),
+}
+
+// Current code copy of /tema (TemaPage.tsx) and /bukutamu (BukutamuHero.tsx) + document titles from web/src/App.tsx.
+// No meta descriptions exist per page yet, so they start empty.
+let pages: ProductPage[] = [
+  { key: 'tema', path: '/tema', heroTitle: 'Undangan Digital', heroTitleLine2: '', heroHighlight: '',
+    heroSubtitle: 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu. Daftar tema dan harga masih berupa contoh sampai katalog resmi tersedia.',
+    seoTitle: 'Tema undangan | Diamengundang', seoDescription: '', ogImageUrl: null, updatedAt: ago(9 * 1440) },
+  { key: 'bukutamu', path: '/bukutamu', heroTitle: 'Bukutamu digital,', heroTitleLine2: 'tamu datang tanpa antre', heroHighlight: 'tanpa antre',
+    heroSubtitle: 'Catat kehadiran lewat QR atau selfie, pantau tamu yang hadir, dan atur meja dalam satu tempat.',
+    seoTitle: 'Bukutamu digital | Diamengundang', seoDescription: '', ogImageUrl: null, updatedAt: ago(9 * 1440) },
+]
+function findPage(key: string) {
+  const p = pages.find(x => x.key === key)
+  if (!p) throw new ApiError('not_found', 'Halaman tidak ditemukan.')
+  return p
+}
+
 /* ---------------------------------------------------------------- dashboard */
 
 function data(): DashboardData {
@@ -318,5 +468,102 @@ export const mockApi: AdminApi = {
     await wait(300); guard()
     if (ids.length !== themes.length || ids.some(id => !themes.some(t => t.id === id))) throw new ApiError('validation', 'Daftar tema berubah. Muat ulang halaman.')
     themes = themes.map(t => ({ ...t, order: ids.indexOf(t.id) + 1 }))
+  },
+
+  async listPackages() {
+    await wait(350); guard()
+    return hook() === 'empty' ? [] : sortPackages(packages)
+  },
+  async getPackage(id) { await wait(300); guard(); return { ...findPackage(id) } },
+  async createPackage(input) {
+    await wait(600); guard()
+    validatePackage(input)
+    let id = `p-${input.usherMode}-${slug(input.name) || 'paket'}`
+    while (packages.some(p => p.id === id)) id += '-2'
+    const p: AdminPackage = { ...input, name: input.name.trim(), id, order: packages.filter(x => x.usherMode === input.usherMode).length + 1, updatedAt: new Date().toISOString() }
+    packages = [...packages, p]
+    return { ...p }
+  },
+  async updatePackage(id, input) {
+    await wait(600); guard()
+    const cur = findPackage(id)
+    validatePackage(input, id)
+    const moved = cur.usherMode !== input.usherMode
+    const p: AdminPackage = { ...cur, ...input, name: input.name.trim(), order: moved ? Number.MAX_SAFE_INTEGER : cur.order, updatedAt: new Date().toISOString() }
+    packages = renumber(packages.map(x => x.id === id ? p : x))
+    return { ...findPackage(id) }
+  },
+  async deletePackage(id) {
+    await wait(500); guard()
+    findPackage(id)
+    packages = renumber(packages.filter(p => p.id !== id))
+  },
+  async reorderPackages(mode, ids) {
+    await wait(300); guard()
+    const inMode = packages.filter(p => p.usherMode === mode)
+    if (ids.length !== inMode.length || ids.some(id => !inMode.some(p => p.id === id))) throw new ApiError('validation', 'Daftar paket berubah. Muat ulang halaman.')
+    packages = packages.map(p => p.usherMode === mode ? { ...p, order: ids.indexOf(p.id) + 1 } : p)
+  },
+
+  async listContent<K extends ContentKind>(kind: K) {
+    await wait(350); guard()
+    if (hook() === 'empty') return []
+    return contentList(kind).map(r => ({ ...r })) as unknown as ContentRecord<K>[]
+  },
+  async getContent<K extends ContentKind>(kind: K, id: string) { await wait(300); guard(); return { ...findContent(kind, id) } as unknown as ContentRecord<K> },
+  async createContent<K extends ContentKind>(kind: K, input: ContentInput<K>) {
+    await wait(500); guard()
+    const fields = normalizeContent(kind, input)
+    const draft = { ...fields, id: `${kind.charAt(0)}-${++contentSeq}`, order: 0, updatedAt: new Date().toISOString() } as AnyRecord
+    draft.order = contentList(kind).filter(r => scopeOf(kind, r) === scopeOf(kind, draft)).length + 1
+    setContentList(kind, [...contentList(kind), draft])
+    return { ...findContent(kind, draft.id) } as unknown as ContentRecord<K>
+  },
+  async updateContent<K extends ContentKind>(kind: K, id: string, input: ContentInput<K>) {
+    await wait(500); guard()
+    const cur = findContent(kind, id)
+    const next = { ...cur, ...normalizeContent(kind, input, id, cur), updatedAt: new Date().toISOString() } as AnyRecord
+    if (scopeOf(kind, next) !== scopeOf(kind, cur)) next.order = Number.MAX_SAFE_INTEGER
+    setContentList(kind, contentList(kind).map(r => r.id === id ? next : r))
+    return { ...findContent(kind, id) } as unknown as ContentRecord<K>
+  },
+  async setContentActive(kind, id, active) {
+    await wait(300); guard()
+    findContent(kind, id)
+    setContentList(kind, contentList(kind).map(r => r.id === id ? { ...r, active, updatedAt: new Date().toISOString() } : r))
+  },
+  async deleteContent(kind, id) {
+    await wait(400); guard()
+    findContent(kind, id)
+    setContentList(kind, contentList(kind).filter(r => r.id !== id))
+  },
+  async reorderContent(kind, ids) {
+    await wait(300); guard()
+    const first = contentList(kind).find(r => r.id === ids[0])
+    const scope = first ? scopeOf(kind, first) : ''
+    const inScope = contentList(kind).filter(r => scopeOf(kind, r) === scope)
+    if (!first || ids.length !== inScope.length || inScope.some(r => !ids.includes(r.id))) throw new ApiError('validation', 'Daftar berubah. Muat ulang halaman.')
+    setContentList(kind, contentList(kind).map(r => scopeOf(kind, r) === scope ? { ...r, order: ids.indexOf(r.id) + 1 } : r))
+  },
+
+  async getFooter() { await wait(350); guard(); return structuredClone(footer) },
+  async updateFooter(input) {
+    await wait(600); guard()
+    if (!input.copyright.includes('{year}')) throw new ApiError('validation', 'Periksa isian yang ditandai.', { copyright: 'Harus memuat {year}.' })
+    footer = { ...structuredClone(input), updatedAt: new Date().toISOString() }
+    return structuredClone(footer)
+  },
+
+  async listPages() { await wait(300); guard(); return pages.map(p => ({ ...p })) },
+  async getPage(key) { await wait(300); guard(); return { ...findPage(key) } },
+  async updatePage(key, input) {
+    await wait(600); guard()
+    const cur = findPage(key)
+    const { ogImage, ...rest } = input
+    const title = `${rest.heroTitle} ${rest.heroTitleLine2}`
+    if (rest.heroHighlight && !title.includes(rest.heroHighlight)) throw new ApiError('validation', 'Periksa isian yang ditandai.', { heroHighlight: 'Harus sama persis dengan kata di judul.' })
+    const next: ProductPage = { ...cur, ...rest, ogImageUrl: ogImage instanceof File ? URL.createObjectURL(ogImage) : ogImage === 'remove' ? null : cur.ogImageUrl, updatedAt: new Date().toISOString() }
+    pages = pages.map(p => p.key === key ? next : p)
+    return { ...next }
   },
 }

@@ -114,6 +114,91 @@ export type ThemeInput = Omit<AdminTheme, 'id' | 'coverUrl' | 'order' | 'updated
   cover?: File | 'remove'
 }
 
+/** /bukutamu pricing switch (owner decision 22 Dec 2026: each mode has its own packages). */
+export type UsherMode = 'tanpa' | 'pakai'
+
+/** PRD §6.6 "Data Paket" (`guestbook_packages` + `guestbook_package_features`, plus the usher-mode column).
+ *  No checkout URL: every package CTA on the site opens admin WhatsApp with the package name + mode (owner decision). */
+export type AdminPackage = {
+  id: string
+  name: string
+  usherMode: UsherMode
+  description: string
+  normalPrice: number
+  discountPrice: number | null
+  /** "Terlaris" badge on the site card. */
+  popular: boolean
+  features: string[]
+  /** 1-based order within its usher mode. */
+  order: number
+  updatedAt: string
+}
+
+export type PackageInput = Omit<AdminPackage, 'id' | 'order' | 'updatedAt'>
+
+/* ---------------------------------------------------------------- content (PRD §5.4 / §6.7 / §9.4) */
+
+export type FaqContext = 'landing' | 'tema' | 'bukutamu'
+/** `fitur_key` values that map to a code-managed mini-UI tile on the landing Fitur section. */
+export type MiniUiKey = 'rsvp' | 'countdown' | 'qr'
+
+/** Editable fields per ordered content list. Shapes mirror web/src/data/{recent-activity,testimonials,features,faqs}.ts. */
+export type ContentFields = {
+  /** `recent_activities`: the "Aktivitas terkini" strip renders only with ≥3 active entries. */
+  activity: { couple: string; theme: string; category: ThemeCategory | null; active: boolean }
+  /** `testimonials`: at most 6 active are shown; without a valid Instagram permalink the card has no play button. */
+  testimonials: { instagramUrl: string | null; handle: string; name: string; quote: string; posterUrl: string | null; active: boolean }
+  /** `features`: icon name from the site's code whitelist. */
+  features: { icon: string; title: string; description: string; featureKey: MiniUiKey | null }
+  /** `faqs`: order is per page context. */
+  faq: { question: string; answer: string; context: FaqContext }
+}
+export type ContentKind = keyof ContentFields
+export type ContentRecord<K extends ContentKind> = ContentFields[K] & { id: string; order: number; updatedAt: string }
+/** Create/update payload. Testimonial posters travel as a file (multipart), like theme covers. */
+export type ContentInput<K extends ContentKind> = K extends 'testimonials'
+  ? Omit<ContentFields['testimonials'], 'posterUrl'> & { poster?: File | 'remove' }
+  : ContentFields[K]
+
+export type FooterLink = { label: string; url: string }
+export type FooterGroup = { id: string; title: string; links: FooterLink[] }
+/** Single footer document (seed: web/src/data/footer.ts). Copyright keeps a `{year}` placeholder. */
+export type FooterContent = {
+  tagline: string
+  /** Local number, digits only, e.g. "085924540663". */
+  whatsapp: string
+  email: string
+  address: string
+  mapsUrl: string
+  instagramUrl: string
+  tiktokUrl: string
+  groups: FooterGroup[]
+  copyright: string
+  updatedAt: string
+}
+export type FooterInput = Omit<FooterContent, 'updatedAt'>
+
+/** `page_settings` (PRD §5.4 "Halaman produk", owner decision 23 Dec 2026: hero title/subtitle + SEO per page). */
+export type ProductPageKey = 'tema' | 'bukutamu'
+export type ProductPage = {
+  key: ProductPageKey
+  /** Public path, e.g. "/tema". */
+  path: string
+  /** h1 line 1; lines never wrap on desktop (site CSS `nowrap`). */
+  heroTitle: string
+  /** Optional h1 line 2. */
+  heroTitleLine2: string
+  /** Optional words inside the title to mark (blue highlight), must appear verbatim. */
+  heroHighlight: string
+  heroSubtitle: string
+  seoTitle: string
+  seoDescription: string
+  /** Share image (Open Graph), 1200 × 630. */
+  ogImageUrl: string | null
+  updatedAt: string
+}
+export type ProductPageInput = Omit<ProductPage, 'key' | 'path' | 'ogImageUrl' | 'updatedAt'> & { ogImage?: File | 'remove' }
+
 export type ApiErrorKind = 'unauthorized' | 'validation' | 'token_invalid' | 'throttled' | 'network' | 'not_configured' | 'not_found' | 'server'
 
 export class ApiError extends Error {
@@ -152,4 +237,35 @@ export interface AdminApi {
   deleteTheme(id: string): Promise<void>
   /** Full ordered list of theme ids; the server rewrites `order` 1..n. */
   reorderThemes(ids: string[]): Promise<void>
+
+  /** All packages of both modes, sorted by mode then order. */
+  listPackages(): Promise<AdminPackage[]>
+  getPackage(id: string): Promise<AdminPackage>
+  /** Appended last in its mode. */
+  createPackage(input: PackageInput): Promise<AdminPackage>
+  /** Changing `usherMode` moves the package to the end of the other mode. */
+  updatePackage(id: string, input: PackageInput): Promise<AdminPackage>
+  deletePackage(id: string): Promise<void>
+  /** Full ordered id list of one mode; the server rewrites `order` 1..n within that mode. */
+  reorderPackages(mode: UsherMode, ids: string[]): Promise<void>
+
+  /** Ordered content lists (Aktivitas, Testimoni, Fitur, FAQ), sorted by order (FAQ: context, then order). */
+  listContent<K extends ContentKind>(kind: K): Promise<ContentRecord<K>[]>
+  getContent<K extends ContentKind>(kind: K, id: string): Promise<ContentRecord<K>>
+  /** Appended last (FAQ: last in its context). */
+  createContent<K extends ContentKind>(kind: K, input: ContentInput<K>): Promise<ContentRecord<K>>
+  /** A changed FAQ context moves the question to the end of the other context. */
+  updateContent<K extends ContentKind>(kind: K, id: string, input: ContentInput<K>): Promise<ContentRecord<K>>
+  /** Only for kinds with an `active` flag (activity, testimonials). */
+  setContentActive(kind: 'activity' | 'testimonials', id: string, active: boolean): Promise<void>
+  deleteContent(kind: ContentKind, id: string): Promise<void>
+  /** Full ordered id list of one scope (FAQ: one context; others: the whole list); the server rewrites `order` 1..n. */
+  reorderContent(kind: ContentKind, ids: string[]): Promise<void>
+
+  getFooter(): Promise<FooterContent>
+  updateFooter(input: FooterInput): Promise<FooterContent>
+
+  listPages(): Promise<ProductPage[]>
+  getPage(key: string): Promise<ProductPage>
+  updatePage(key: ProductPageKey, input: ProductPageInput): Promise<ProductPage>
 }

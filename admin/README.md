@@ -11,7 +11,9 @@ Visual source: `wireframes/admin/` (approved 23 Dec 2026). The public site lives
 | 2 | App shell (sidebar, header, account menu, mobile sheet) + Dashboard | Done |
 | 3 | Leads: list (search name/WhatsApp, status chips with counts, received-date range, 20 per page, filters in the URL), row menu (status, delete), Excel (.xlsx) export, detail (data, manual status, WhatsApp history, resend, delete) | Done (built without a wireframe, owner decision 23 Dec 2026) |
 | 4 | Tema Undangan: list in site order (category filter, search, up/down reorder, delete), create/edit form (category rule, cover upload, price + live preview, Best Seller, features, checkout/demo URL, unsaved-changes guard) | Done (no wireframe) |
-| 5–8 | Paket Bukutamu, Konten, Promo, Pengaturan | Routes exist and show an honest "sedang dibangun" placeholder |
+| 5 | Paket Bukutamu: per usher mode (Tanpa/Pakai Usher, mode in the URL), reorder within the mode, create/edit (name, mode, short description, price + preview, Terlaris, features, approximate card preview), move a package to the other mode, delete; notes when a mode does not have exactly 3 packages (site fan layout) or has more than one Terlaris | Done (no wireframe) |
+| 6 | Konten: Aktivitas Terkini (`/content/activity`, active toggle, note when <3 active, consent note), Testimoni (`/content/testimonials`, Instagram permalink validated + normalized like the site, handle/name/quote, optional 9:16 poster ≤1 MB with approximate card preview, note when >6 active), Fitur (`/content/features`, icon from the site whitelist, optional mini-UI RSVP/Countdown/QR unique per feature, "tanpa batas" warning), FAQ (`/content/faq`, page context chips in `?context=`, order per context, move context, notes that /tema and /bukutamu don't show FAQ yet), Footer (`/content/footer`, single document: tagline, contacts, socials, link groups ≤4 × ≤8 links, copyright with `{year}`)., Halaman Produk (`/content/pages` + `/content/pages/:key` for `tema`/`bukutamu`, owner decision 23 Dec 2026: hero title line 1 + optional line 2 (≤24 chars each, the site keeps them `nowrap`), optional highlighted words that must appear verbatim, subtitle, SEO title ≤60, optional meta description ≤160 with length hint, optional 1200 × 630 share image ≤1 MB, hero + Google previews). Lists share `pages/content/content-list.tsx` + `content-form.tsx` | Done (no wireframe) |
+| 7–8 | Promo, Pengaturan | Routes exist and show an honest "sedang dibangun" placeholder |
 
 ## Commands
 
@@ -36,7 +38,7 @@ The Laravel backend does not exist yet. `src/lib/api/` exposes one `AdminApi` in
 Dev mock login: `admin@diamengundang.id` / `admin12345` (shown on the login page only in mock mode).
 Dev hooks on any page: `?mock=empty`, `?mock=error`, `?mock=slow`, `?mock=resendfail` (resend fails and logs a failed attempt).
 Reset link test: `/reset-password?token=abc&email=admin%40diamengundang.id` (`token=expired` returns the expired state).
-Mock state (62 sample leads, 10 sample themes) lives in memory: edits survive client-side navigation but reset on a full reload.
+Mock state (62 sample leads, 10 sample themes, the 6 sample packages from `web/src/data/bukutamu-pricing.ts`, and the site's placeholder activity/testimonial/feature/FAQ/footer seeds) lives in memory: edits survive client-side navigation but reset on a full reload.
 
 ### Proposed Laravel contract (adjust `http.ts` when the backend is built)
 
@@ -61,6 +63,31 @@ Mock state (62 sample leads, 10 sample themes) lives in memory: edits survive cl
 | POST | `/api/admin/themes/{id}` | same multipart + `_method=PUT`; `remove_cover=1` clears the cover |
 | DELETE | `/api/admin/themes/{id}` | renumbers `order` |
 | PUT | `/api/admin/themes/order` | `{ ids: string[] }` full list → `order` 1..n |
+| GET | `/api/admin/guestbook-packages` | `AdminPackage[]` (both modes) sorted by mode, then `order` |
+| GET | `/api/admin/guestbook-packages/{id}` | `AdminPackage` |
+| POST | `/api/admin/guestbook-packages` | JSON `{ name, usher_mode: 'tanpa' \| 'pakai', description, normal_price, discount_price \| null, popular, features[] }` → appended last in its mode |
+| PUT | `/api/admin/guestbook-packages/{id}` | same body; a changed `usher_mode` moves the package to the end of the other mode and renumbers both |
+| DELETE | `/api/admin/guestbook-packages/{id}` | renumbers its mode |
+| PUT | `/api/admin/guestbook-packages/order` | `{ usher_mode, ids }` full list of one mode → `order` 1..n |
+
+Content lists: `{list}` = `recent-activities` | `testimonials` | `features` | `faqs` (records = `ContentRecord<K>` in `types.ts`, JSON snake_case).
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/admin/{list}` | all records sorted by `order` (FAQ: per `context`) |
+| GET/PUT/DELETE | `/api/admin/{list}/{id}` | testimonials update = multipart `POST` + `_method=PUT` (`poster` file or `remove_poster=1`); a changed FAQ `context` moves it last in the new context |
+| POST | `/api/admin/{list}` | appended last (FAQ: last in its context); testimonials multipart |
+| PATCH | `/api/admin/{recent-activities\|testimonials}/{id}` | `{ active }` |
+| PUT | `/api/admin/{list}/order` | `{ ids }` full list of one scope (FAQ: one context) → `order` 1..n |
+| GET/PUT | `/api/admin/footer` | single document (`FooterContent`); `copyright` must contain `{year}` |
+| GET | `/api/admin/pages` | `ProductPage[]` (`tema`, `bukutamu`) |
+| GET | `/api/admin/pages/{key}` | `ProductPage` |
+| POST | `/api/admin/pages/{key}` | multipart `_method=PUT`: `hero_title`, `hero_title_line2`, `hero_highlight` (must appear in the title), `hero_subtitle`, `seo_title`, `seo_description`, `og_image` file or `remove_og_image=1` |
+
+Server rules: testimonial `instagram_url` normalized to `https://www.instagram.com/<p|reel|tv>/<id>/` or rejected; feature `feature_key` ∈ `rsvp|countdown|qr|null`, unique; FAQ question unique per context.
+
+Packages have **no checkout URL**: every package CTA on /bukutamu opens admin WhatsApp with the package name and usher mode
+(owner decision 22 Dec 2026). `guestbook_packages` needs an `usher_mode` column; name unique per mode.
 
 Validation (422 `errors`, snake_case keys are mapped in `http.ts`): theme name unique, `discount_price` < `normal_price`,
 URLs `http(s)`, cover JPG/PNG/WebP ≤ 2 MB, **10:13, 1000 × 1300 px** (owner's cover format, confirmed 23 Dec 2026; the site catalog card and modal render covers 10:13).
@@ -72,6 +99,9 @@ Secrets (StarSender, Mailketing, Google) stay in the server env, never in `VITE_
 
 - Tailwind utilities with brand tokens in `src/index.css` (`@theme`, shadcn-style names: `primary`, `muted`, `border`, …).
   Default Tailwind palette is available but prefer tokens. No `@/` alias: relative imports only.
+- Shared edit-form pieces in `src/components/form/form-kit.tsx` (`RecordStates`, `UnsavedGuard`, `FormBar`, `ChoiceCards`,
+  `SwitchRow`, `PriceFields`, `FeatureEditor`) and `src/lib/form.ts` (`useRecord`, price digit helpers, feature rows). New CRUD
+  modules should reuse them. Build splits third-party code into a `vendor` chunk (`vite.config.ts`).
 - UI primitives in `src/components/ui/` (button, card, badge, field, feedback, toast); Radix for Dialog (mobile sheet) and
   DropdownMenu (account menu).
 - Routes: `src/lib/nav.ts` is the single list (sidebar, breadcrumb, document title, placeholder routes). Set `ready: true`

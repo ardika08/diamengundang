@@ -1,4 +1,4 @@
-import { ApiError, type AdminApi, type AdminTheme, type AdminUser, type DashboardData, type LeadDetail, type LeadFilter, type LeadPage, type ThemeInput } from './types'
+import { ApiError, type AdminApi, type AdminPackage, type ContentInput, type ContentKind, type FooterContent, type PackageInput, type ProductPage, type ProductPageInput, type AdminTheme, type AdminUser, type DashboardData, type LeadDetail, type LeadFilter, type LeadPage, type ThemeInput } from './types'
 
 /**
  * Laravel adapter (Sanctum SPA cookie auth). Endpoint paths are the PROPOSED contract in admin/README.md;
@@ -40,8 +40,48 @@ function themeForm(input: ThemeInput, method?: 'PUT') {
   return fd
 }
 
+const packageBody = (p: PackageInput) => ({
+  name: p.name, usher_mode: p.usherMode, description: p.description, normal_price: p.normalPrice,
+  discount_price: p.discountPrice, popular: p.popular, features: p.features,
+})
+
+const CONTENT_PATH: Record<ContentKind, string> = { activity: 'recent-activities', testimonials: 'testimonials', features: 'features', faq: 'faqs' }
+const toSnake = (k: string) => k.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`)
+/** Shallow camelCase → snake_case for JSON bodies (nested arrays/objects keep their own keys). */
+const snake = (o: object) => Object.fromEntries(Object.entries(o).map(([k, v]) => [toSnake(k), v]))
+
+/** Testimonials go as multipart (poster file); everything else as JSON. */
+function contentBody<K extends ContentKind>(kind: K, input: ContentInput<K>, method?: 'PUT') {
+  if (kind !== 'testimonials') return snake(input)
+  const t = input as ContentInput<'testimonials'>
+  const fd = new FormData()
+  if (method) fd.set('_method', method)
+  fd.set('instagram_url', t.instagramUrl ?? '')
+  fd.set('handle', t.handle)
+  fd.set('name', t.name)
+  fd.set('quote', t.quote)
+  fd.set('active', t.active ? '1' : '0')
+  if (t.poster instanceof File) fd.set('poster', t.poster)
+  if (t.poster === 'remove') fd.set('remove_poster', '1')
+  return fd
+}
+
+/** Product page settings as multipart (share image), `_method=PUT`. */
+function pageForm(p: ProductPageInput) {
+  const fd = new FormData()
+  fd.set('_method', 'PUT')
+  for (const k of ['heroTitle', 'heroTitleLine2', 'heroHighlight', 'heroSubtitle', 'seoTitle', 'seoDescription'] as const) fd.set(toSnake(k), p[k])
+  if (p.ogImage instanceof File) fd.set('og_image', p.ogImage)
+  if (p.ogImage === 'remove') fd.set('remove_og_image', '1')
+  return fd
+}
+
 /** Maps Laravel snake_case validation keys to the form's field names. */
-const FIELD_ALIAS: Record<string, string> = { normal_price: 'normalPrice', discount_price: 'discountPrice', checkout_url: 'checkoutUrl', demo_url: 'demoUrl', best_seller: 'bestSeller' }
+const FIELD_ALIAS: Record<string, string> = {
+  normal_price: 'normalPrice', discount_price: 'discountPrice', checkout_url: 'checkoutUrl', demo_url: 'demoUrl', best_seller: 'bestSeller', usher_mode: 'usherMode',
+  instagram_url: 'instagramUrl', feature_key: 'featureKey', maps_url: 'mapsUrl', tiktok_url: 'tiktokUrl',
+  hero_title: 'heroTitle', hero_title_line2: 'heroTitleLine2', hero_highlight: 'heroHighlight', hero_subtitle: 'heroSubtitle', seo_title: 'seoTitle', seo_description: 'seoDescription', og_image: 'ogImage',
+}
 
 export function createHttpApi(base: string): AdminApi {
   const url = (path: string) => `${base.replace(/\/$/, '')}${path}`
@@ -110,5 +150,29 @@ export function createHttpApi(base: string): AdminApi {
     updateTheme: (id, input) => request<AdminTheme>('POST', `/api/admin/themes/${encodeURIComponent(id)}`, themeForm(input, 'PUT')),
     async deleteTheme(id) { await request('DELETE', `/api/admin/themes/${encodeURIComponent(id)}`) },
     async reorderThemes(ids) { await request('PUT', '/api/admin/themes/order', { ids }) },
+
+    listPackages: () => request<AdminPackage[]>('GET', '/api/admin/guestbook-packages'),
+    getPackage: id => request<AdminPackage>('GET', `/api/admin/guestbook-packages/${encodeURIComponent(id)}`),
+    createPackage: input => request<AdminPackage>('POST', '/api/admin/guestbook-packages', packageBody(input)),
+    updatePackage: (id, input) => request<AdminPackage>('PUT', `/api/admin/guestbook-packages/${encodeURIComponent(id)}`, packageBody(input)),
+    async deletePackage(id) { await request('DELETE', `/api/admin/guestbook-packages/${encodeURIComponent(id)}`) },
+    async reorderPackages(mode, ids) { await request('PUT', '/api/admin/guestbook-packages/order', { usher_mode: mode, ids }) },
+
+    listContent: kind => request('GET', `/api/admin/${CONTENT_PATH[kind]}`),
+    getContent: (kind, id) => request('GET', `/api/admin/${CONTENT_PATH[kind]}/${encodeURIComponent(id)}`),
+    createContent: (kind, input) => request('POST', `/api/admin/${CONTENT_PATH[kind]}`, contentBody(kind, input)),
+    updateContent: (kind, id, input) => kind === 'testimonials'
+      ? request('POST', `/api/admin/${CONTENT_PATH[kind]}/${encodeURIComponent(id)}`, contentBody(kind, input, 'PUT'))
+      : request('PUT', `/api/admin/${CONTENT_PATH[kind]}/${encodeURIComponent(id)}`, contentBody(kind, input)),
+    async setContentActive(kind, id, active) { await request('PATCH', `/api/admin/${CONTENT_PATH[kind]}/${encodeURIComponent(id)}`, { active }) },
+    async deleteContent(kind, id) { await request('DELETE', `/api/admin/${CONTENT_PATH[kind]}/${encodeURIComponent(id)}`) },
+    async reorderContent(kind, ids) { await request('PUT', `/api/admin/${CONTENT_PATH[kind]}/order`, { ids }) },
+
+    getFooter: () => request<FooterContent>('GET', '/api/admin/footer'),
+    updateFooter: input => request<FooterContent>('PUT', '/api/admin/footer', snake(input)),
+
+    listPages: () => request<ProductPage[]>('GET', '/api/admin/pages'),
+    getPage: key => request<ProductPage>('GET', `/api/admin/pages/${encodeURIComponent(key)}`),
+    updatePage: (key, input) => request<ProductPage>('POST', `/api/admin/pages/${encodeURIComponent(key)}`, pageForm(input)),
   }
 }

@@ -13,15 +13,15 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   ] },
   { label: 'Katalog', items: [
     { key: 'themes', label: 'Tema Undangan', path: '/themes', icon: Palette, ready: true, description: 'Tema, kategori, cover, harga, diskon, badge, fitur, dan URL.' },
-    { key: 'packages', label: 'Paket Bukutamu', path: '/guestbook-packages', icon: QrCode, ready: false, description: 'Paket Tanpa Usher dan Pakai Usher.' },
+    { key: 'packages', label: 'Paket Bukutamu', path: '/guestbook-packages', icon: QrCode, ready: true, description: 'Paket Tanpa Usher dan Pakai Usher.' },
   ] },
   { label: 'Konten', items: [
-    { key: 'activity', label: 'Aktivitas Terkini', path: '/content/activity', icon: Activity, ready: false, description: 'Strip "Aktivitas terkini" di beranda.' },
-    { key: 'testimonials', label: 'Testimoni', path: '/content/testimonials', icon: Video, ready: false, description: 'Video Instagram, maksimal 6 tampil.' },
-    { key: 'features', label: 'Fitur', path: '/content/features', icon: Sparkles, ready: false, description: 'Daftar fitur undangan website.' },
-    { key: 'faq', label: 'FAQ', path: '/content/faq', icon: HelpCircle, ready: false, description: 'Pertanyaan per halaman.' },
-    { key: 'footer', label: 'Footer', path: '/content/footer', icon: PanelBottom, ready: false, description: 'Kontak, sosial media, dan tautan.' },
-    { key: 'pages', label: 'Halaman Produk', path: '/content/pages', icon: FileText, ready: false, description: 'Konten dan SEO halaman /tema dan /bukutamu.' },
+    { key: 'activity', label: 'Aktivitas Terkini', path: '/content/activity', icon: Activity, ready: true, description: 'Strip "Aktivitas terkini" di beranda.' },
+    { key: 'testimonials', label: 'Testimoni', path: '/content/testimonials', icon: Video, ready: true, description: 'Video Instagram, maksimal 6 tampil.' },
+    { key: 'features', label: 'Fitur', path: '/content/features', icon: Sparkles, ready: true, description: 'Daftar fitur undangan website.' },
+    { key: 'faq', label: 'FAQ', path: '/content/faq', icon: HelpCircle, ready: true, description: 'Pertanyaan per halaman.' },
+    { key: 'footer', label: 'Footer', path: '/content/footer', icon: PanelBottom, ready: true, description: 'Kontak, sosial media, dan tautan.' },
+    { key: 'pages', label: 'Halaman Produk', path: '/content/pages', icon: FileText, ready: true, description: 'Judul hero dan SEO halaman /tema dan /bukutamu.' },
   ] },
   { label: 'Promo', items: [
     { key: 'announcement', label: 'Announcement Bar', path: '/promotions/announcement', icon: Megaphone, ready: false, description: 'Teks promo di atas navbar.' },

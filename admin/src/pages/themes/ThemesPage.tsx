@@ -13,7 +13,8 @@ import { ApiError, api, type AdminTheme, type ThemeCategory } from '../../lib/ap
 import { useAuth } from '../../lib/auth'
 import { THEME_CATEGORIES } from '../../lib/labels'
 import { cn } from '../../lib/utils'
-import { CategoryBadge, CoverThumb, PriceView } from './theme-ui'
+import { PriceView } from '../../components/ui/price'
+import { CategoryBadge, CoverThumb } from './theme-ui'
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; themes: AdminTheme[] }
 /** Text link with a ≥32px hit area that does not change the row layout. */
