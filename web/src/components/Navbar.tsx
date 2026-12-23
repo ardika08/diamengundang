@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { Button } from './ui/button'
 import { trackLeadClick } from '../lib/analytics'
-import { useSiteContent } from '../lib/site-content'
+import { isHiddenAnchor, useSiteContent, useSiteContentSettled } from '../lib/site-content'
 
 const canHover = () => window.matchMedia('(hover: hover) and (min-width: 900px)').matches
 
@@ -13,7 +13,9 @@ export function Navbar() {
   const toggle = useRef<HTMLButtonElement>(null)
   const productToggle = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement | null>(null)
-  const logoUrl = useSiteContent()?.settings.logoUrl
+  const content = useSiteContent()
+  const settled = useSiteContentSettled()
+  const logoUrl = content?.settings.logoUrl
   function close() { setOpen(false); setProducts(false) }
 
   // Thin bottom border fades in once scrolled past 8px (rAF-throttled).
@@ -59,7 +61,7 @@ export function Navbar() {
               <Link to="/bukutamu" onClick={close}>Bukutamu Digital</Link>
             </div>}
           </div>
-          <Link to="/#testimoni" onClick={close}>Testimoni</Link>
+          {!isHiddenAnchor('/#testimoni', content, settled) && <Link to="/#testimoni" onClick={close}>Testimoni</Link>}
           <Link to="/#faq" onClick={close}>FAQ</Link>
         </div>
         <Button asChild variant="dark"><Link to="/#form-lead" onClick={() => { trackLeadClick('navbar'); close() }}>Order Sekarang</Link></Button>

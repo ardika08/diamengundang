@@ -39,6 +39,9 @@ vendor/bin/pint         # code style
 node ../admin/scripts/verify-api.mjs   # browser E2E: site form → API → queue → admin, CMS edits → site (needs the 4 servers above)
 ```
 
+`verify-api.mjs` submits test leads with made-up numbers and expects them to end as `gagal_kirim`. Run it only while
+`STARSENDER_API_KEY` is empty: with a real key the queue worker sends real WhatsApp messages to those numbers and to the lead recipient.
+
 ## Secrets (.env only, never in `VITE_*`, the CMS, or API responses — PRD §9.7)
 
 - `STARSENDER_API_KEY`: device API key (StarSender dashboard › Device). `POST https://api.starsender.online/api/send`,

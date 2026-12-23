@@ -2,10 +2,13 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { ThemeCatalog } from './ThemeCatalog'
 import { CustomDesignCta } from './CustomDesignCta'
-import { useSiteContent } from '../lib/site-content'
+import { CMS_ENABLED, useSiteContent } from '../lib/site-content'
 
 const TITLE = 'Undangan Digital'
-const LEAD = 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu. Daftar tema dan harga masih berupa contoh sampai katalog resmi tersedia.'
+// Without the CMS the catalog is local sample data, so the lead says so; with the CMS it matches the CMS default.
+const LEAD = CMS_ENABLED
+  ? 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu.'
+  : 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu. Daftar tema dan harga masih berupa contoh sampai katalog resmi tersedia.'
 
 /** Wraps the first occurrence of `highlight` in the blue mark. */
 function marked(line: string, highlight: string) {

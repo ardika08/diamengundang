@@ -44,7 +44,15 @@ export function ThemeCatalog({ variant }: { variant: Variant }) {
   useEffect(() => {
     let alive = true
     getThemes()
-      .then(list => { if (alive) setThemes(list) })
+      .then(list => {
+        if (!alive) return
+        setThemes(list)
+        // Start on the first category that has themes (CMS data may leave Aesthetic empty).
+        if (!list.some(theme => theme.category === 'Aesthetic')) {
+          const first = THEME_CATEGORIES.find(category => list.some(theme => theme.category === category))
+          if (first) setCat(first)
+        }
+      })
       .catch(() => { if (alive) setThemes([]) })
     return () => { alive = false }
   }, [])
@@ -177,6 +185,11 @@ export function ThemeCatalog({ variant }: { variant: Variant }) {
     setCategory(THEME_CATEGORIES[next], true)
   }
 
+  // No themes at all (e.g. a fresh CMS): the landing drops the section; /tema keeps an honest "being prepared" state.
+  const allEmpty = themes !== null && themes.length === 0
+  if (allEmpty && variant === 'landing') return null
+  const otherCategory = THEME_CATEGORIES.find(category => category !== cat && counts[category] > 0)
+
   return <>
     <section className={`katalog-root ksec${variant === 'page' ? ' ksec-page' : ''}`} id={variant === 'landing' ? 'katalog' : undefined} aria-label="Katalog tema undangan digital">
       <div className="container">
@@ -189,7 +202,7 @@ export function ThemeCatalog({ variant }: { variant: Variant }) {
           {variant === 'landing' && <Link className="k-all" to="/tema">Lihat semua tema <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" /></Link>}
         </div>
 
-        <div className="ktabs-row">
+        {!allEmpty && <div className="ktabs-row">
           <div className="ktabs-scroll">
             <div className="ktabs" role="tablist" aria-label="Kategori tema" onKeyDown={onTabKeyDown}>
               <span className="ktab-ind" aria-hidden="true" style={{ '--i': catIndex } as CSSProperties} />
@@ -204,9 +217,9 @@ export function ThemeCatalog({ variant }: { variant: Variant }) {
               })}
             </div>
           </div>
-        </div>
+        </div>}
 
-        <div className="kpanel" id={panelId} role="tabpanel" aria-labelledby={tabId(cat)} tabIndex={-1}>
+        <div className="kpanel" id={panelId} {...(allEmpty ? {} : { role: 'tabpanel', 'aria-labelledby': tabId(cat), tabIndex: -1 })}>
           <p className="sr-only" role="status">{themes === null ? 'Memuat tema…' : ''}</p>
           <div ref={gridRef} className={`kgrid${leaving ? ' is-leaving' : ''}`} data-category={cat} data-total={total}
             aria-hidden={themes === null ? 'true' : undefined} aria-busy={themes === null ? 'true' : undefined}>
@@ -214,12 +227,19 @@ export function ThemeCatalog({ variant }: { variant: Variant }) {
               ? Array.from({ length: CFG[mode].initial }, (_, i) => <div key={i} className="kskel" aria-hidden="true">
                 <span className="kskel-cover" /><span className="kskel-line kskel-name" /><span className="kskel-line kskel-price" /><span className="kskel-line kskel-old" />
               </div>)
+              : allEmpty
+                ? <div className="kempty">
+                  <span className="kempty-ico"><Inbox size={24} strokeWidth={1.9} aria-hidden="true" /></span>
+                  <p className="kempty-title">Katalog tema sedang disiapkan.</p>
+                  <p className="kempty-sub">Sementara itu, ceritakan acaramu lewat konsultasi, ya.</p>
+                  <Link className="kempty-btn" to="/#form-lead">Konsultasi Sekarang</Link>
+                </div>
               : total === 0
                 ? <div className="kempty">
                   <span className="kempty-ico"><Inbox size={24} strokeWidth={1.9} aria-hidden="true" /></span>
                   <p className="kempty-title">Belum ada tema di kategori ini.</p>
                   <p className="kempty-sub">Tema baru sedang disiapkan. Sementara itu, lihat kategori lain, ya.</p>
-                  <button type="button" className="kempty-btn" onClick={() => setCategory('Aesthetic', true)}>Lihat kategori Aesthetic</button>
+                  {otherCategory && <button type="button" className="kempty-btn" onClick={() => setCategory(otherCategory, true)}>Lihat kategori {otherCategory}</button>}
                 </div>
                 : shown.map((theme, i) => <ThemeCard key={theme.id} theme={theme} index={i} enterFrom={enterFrom} onOpen={(next, opener) => setActive({ theme: next, opener })} />)}
           </div>

@@ -33,7 +33,8 @@ class Defaults
         return [
             'tema' => [
                 'hero_title' => 'Undangan Digital', 'hero_title_line2' => '', 'hero_highlight' => '',
-                'hero_subtitle' => 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu. Daftar tema dan harga masih berupa contoh sampai katalog resmi tersedia.',
+                // The site's local-preview line also says the catalog is still sample data; production has real data only.
+                'hero_subtitle' => 'Pilih tema undangan digital yang paling cocok dengan gaya acaramu.',
                 'seo_title' => 'Tema undangan | Diamengundang', 'seo_description' => '',
             ],
             'bukutamu' => [

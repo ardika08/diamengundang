@@ -110,6 +110,17 @@ export function useSiteContentSettled(): boolean {
   return useSyncExternalStore(subscribe, () => !CMS_ENABLED || settled, () => !CMS_ENABLED)
 }
 
+/**
+ * Landing sections that hide themselves without CMS data. Links to them (navbar, footer) are dropped meanwhile so a
+ * click never lands nowhere. Only with the CMS loaded; without it (or before the bundle arrives) every link stays.
+ */
+export function isHiddenAnchor(url: string, content: SiteContent | null, settled: boolean): boolean {
+  if (!CMS_ENABLED || (url !== '/#testimoni' && url !== '/#katalog')) return false
+  // Request failed: those sections render nothing, so their links go too.
+  if (!content) return settled
+  return url === '/#testimoni' ? content.testimonials.length === 0 : content.themes.length === 0
+}
+
 /** Local "08…" → "628…" for wa.me. */
 export function toWaDigits(local: string): string {
   const digits = local.replace(/\D/g, '')

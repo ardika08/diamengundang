@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUp, Mail, MapPin } from 'lucide-react'
 import { FOOTER_DATA, footerFromCms, formatCopyright, type FooterContactKind } from '../data/footer'
 import { trackLeadClick } from '../lib/analytics'
-import { useSiteContent } from '../lib/site-content'
+import { isHiddenAnchor, useSiteContent, useSiteContentSettled } from '../lib/site-content'
 
 // lucide-react ships no brand icons, so the Instagram, TikTok and WhatsApp glyphs are inlined.
 function InstagramGlyph() {
@@ -28,8 +28,15 @@ const CONTACT_ICONS: Record<FooterContactKind, ReactNode> = {
  * the section after navigating back to "/" from other routes.
  */
 export function Footer() {
-  const cms = useSiteContent()?.footer
-  const data = useMemo(() => (cms ? footerFromCms(cms) : FOOTER_DATA), [cms])
+  const content = useSiteContent()
+  const settled = useSiteContentSettled()
+  const cms = content?.footer
+  const data = useMemo(() => {
+    const base = cms ? footerFromCms(cms) : FOOTER_DATA
+    // Drop links to landing sections that are hidden for lack of CMS data (e.g. no testimonials yet).
+    const groups = base.groups.map(g => ({ ...g, links: g.links.filter(l => !isHiddenAnchor(l.to, content, settled)) })).filter(g => g.links.length > 0)
+    return { ...base, groups }
+  }, [cms, content, settled])
   const { wordmark, tagline, contacts, socials, groups, copyright, backToTopLabel } = data
 
   const scrollToTop = (event: MouseEvent<HTMLAnchorElement>) => {
