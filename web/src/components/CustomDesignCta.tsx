@@ -1,10 +1,9 @@
 import { Palette, Sparkles, Shapes } from 'lucide-react'
-import { ADMIN_WHATSAPP } from '../lib/booking'
 import { trackCustomDesignClick } from '../lib/analytics'
+import { useWaNumber } from '../lib/site-content'
 import { WhatsAppGlyph } from './booking/WhatsAppGlyph'
 
 const MESSAGE = 'Halo Diamengundang, saya punya konsep sendiri dan ingin konsultasi desain undangan custom.'
-export const CUSTOM_DESIGN_WA_URL = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(MESSAGE)}`
 
 const POINTS = [
   { Icon: Shapes, text: 'Ornamen adat' },
@@ -18,6 +17,7 @@ const POINTS = [
  * Price and scope of custom design are not defined yet (legal draft placeholder), so the copy promises neither.
  */
 export function CustomDesignCta() {
+  const waUrl = `https://wa.me/${useWaNumber()}?text=${encodeURIComponent(MESSAGE)}`
   return (
     <section className="cd-section" aria-labelledby="cd-title">
       <div className="container">
@@ -31,7 +31,7 @@ export function CustomDesignCta() {
             </ul>
           </div>
           <div className="cd-action">
-            <a className="cd-btn" href={CUSTOM_DESIGN_WA_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackCustomDesignClick()}>
+            <a className="cd-btn" href={waUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackCustomDesignClick()}>
               <WhatsAppGlyph />Konsultasi Desain Custom<span className="sr-only"> (tab baru)</span>
             </a>
             <p className="cd-note">Diskusi langsung lewat WhatsApp admin</p>

@@ -1,4 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useSiteContent } from './lib/site-content'
+import { loadGa4, loadMetaPixel } from './lib/tracking-scripts'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
@@ -28,10 +30,48 @@ const ROUTE_TITLES: Record<string, string> = {
   '/terms-and-conditions': 'Syarat & Ketentuan',
 }
 
+/** index.html description, restored on routes without their own SEO description. */
+const DEFAULT_DESCRIPTION = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ?? null
+
+function setMeta(attr: 'name' | 'property', key: string, value: string | null) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!value) { el?.remove(); return }
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.content = value
+}
+
+/** Document title + meta per route (SEO title/description/share image from Admin › Halaman Produk), GA4/Pixel from Pengaturan. */
+function SiteMeta() {
+  const { pathname } = useLocation()
+  const content = useSiteContent()
+  const firstPath = useRef(pathname)
+  useEffect(() => {
+    const page = content ? Object.values(content.pages).find(p => p.path === pathname) : undefined
+    document.title = page?.seoTitle || `${ROUTE_TITLES[pathname] ?? 'Halaman tidak ditemukan'} | Diamengundang`
+    setMeta('name', 'description', page?.seoDescription || DEFAULT_DESCRIPTION)
+    setMeta('property', 'og:title', page ? document.title : null)
+    setMeta('property', 'og:description', page?.seoDescription || null)
+    setMeta('property', 'og:image', page?.ogImageUrl || null)
+  }, [pathname, content])
+  useEffect(() => {
+    if (!content) return
+    if (content.settings.ga4Id) loadGa4(content.settings.ga4Id)
+    if (content.settings.metaPixelId) loadMetaPixel(content.settings.metaPixelId)
+  }, [content])
+  useEffect(() => {
+    // GA4 tracks history changes itself (enhanced measurement); the Pixel needs a PageView per route.
+    if (pathname !== firstPath.current) (window as { fbq?: (...a: unknown[]) => void }).fbq?.('track', 'PageView')
+  }, [pathname])
+  return null
+}
+
 function RouteFocus() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    document.title = `${ROUTE_TITLES[pathname] ?? 'Halaman tidak ditemukan'} | Diamengundang`
     const target = hash ? document.getElementById(hash.slice(1)) : null
     if (!target) { window.scrollTo(0, 0); return }
     target.scrollIntoView()
@@ -80,5 +120,5 @@ function ProductPlaceholder({ title }: { title: string }) {
   return <section className="container placeholder"><h1>{title}</h1><p className="lead-text">Halaman sedang disiapkan. Katalog dan rincian layanan belum tersedia.</p><Button asChild variant="outline"><Link to="/">Kembali ke beranda</Link></Button></section>
 }
 export default function App() {
-  return <BrowserRouter><RouteFocus /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<BukutamuPage />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
+  return <BrowserRouter><SiteMeta /><RouteFocus /><a href="#utama" className="skip-link">Lewati navigasi</a><AnnouncementBar /><Navbar /><main id="utama" tabIndex={-1}><Routes><Route path="/" element={<><BookingPopup /><Hero /><ActivityTicker /><PendingSections /></>} /><Route path="/tema" element={<TemaPage />} /><Route path="/booking" element={<BookingPage />} /><Route path="/bukutamu" element={<BukutamuPage />} /><Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} /><Route path="/terms-and-conditions" element={<LegalPage slug="terms-and-conditions" />} /><Route path="*" element={<ProductPlaceholder title="Halaman tidak ditemukan" />} /></Routes></main><Footer /></BrowserRouter>
 }

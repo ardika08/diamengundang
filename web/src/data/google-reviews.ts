@@ -1,6 +1,7 @@
 import avatar1 from '../assets/review-avatar-1.svg'
 import avatar2 from '../assets/review-avatar-2.svg'
 import avatar3 from '../assets/review-avatar-3.svg'
+import { CMS_ENABLED, loadGoogleReviews } from '../lib/site-content'
 
 export type GoogleReview = {
   /** Google reviewer display name (Places `author_name`). */
@@ -121,6 +122,8 @@ const placeholder: GoogleReviewsData = {
  * and falls back to a compact Maps CTA when it is null or empty.
  */
 export async function getGoogleReviews(): Promise<GoogleReviewsData | null> {
+  // With the API: Laravel wraps Places API (New) server-side; null → the Maps fallback.
+  if (CMS_ENABLED) return loadGoogleReviews()
   // Dev-only hook so verify.mjs can exercise the fallback: /?ulasanFallback=1
   if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('ulasanFallback')) {
     return null

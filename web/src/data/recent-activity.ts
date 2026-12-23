@@ -1,3 +1,5 @@
+import { CMS_ENABLED, loadSiteContent } from '../lib/site-content'
+
 export type ThemeCategory = 'Aesthetic' | 'Platinum' | 'Exclusive'
 
 export type RecentActivity = {
@@ -28,5 +30,6 @@ const placeholder: RecentActivity[] = [
 ]
 
 export async function getRecentActivities(): Promise<RecentActivity[]> {
+  if (CMS_ENABLED) return (await loadSiteContent())?.activities ?? []
   return placeholder
 }

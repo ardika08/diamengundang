@@ -1,3 +1,5 @@
+import { CMS_ENABLED, loadSiteContent } from '../lib/site-content'
+
 export type FaqContext = 'landing' | 'tema' | 'bukutamu'
 
 export type Faq = {
@@ -85,5 +87,6 @@ const SEED_FAQS: Faq[] = [
  * ordered by `order`). Until then this resolves to the approved seed records for the context.
  */
 export async function getFaqs(context: FaqContext): Promise<Faq[]> {
+  if (CMS_ENABLED) return ((await loadSiteContent())?.faqs[context] ?? []).slice().sort((a, b) => a.order - b.order)
   return SEED_FAQS.filter(faq => faq.context === context).sort((a, b) => a.order - b.order)
 }

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getBookingData, resolveQuota } from '../../lib/booking'
+import { useSiteContent } from '../../lib/site-content'
 import { trackBookingPageView } from '../../lib/analytics'
 import { BookingQuota } from './BookingQuota'
 import { BookingCountdown } from './BookingCountdown'
@@ -13,7 +14,8 @@ import { BookingForm } from './BookingForm'
  * Quota, countdown and feed are CMS data; a production build hides them while the data is still the seed.
  */
 export function BookingPage() {
-  const [data] = useState(() => getBookingData())
+  const content = useSiteContent()
+  const data = useMemo(() => getBookingData(undefined, content), [content])
   const quota = useMemo(() => resolveQuota(data.config.quotas), [data])
   const location = useLocation()
   const headingRef = useRef<HTMLHeadingElement>(null)

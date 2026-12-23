@@ -21,6 +21,14 @@ return [
         'timeout' => (int) env('STARSENDER_TIMEOUT', 15),
     ],
 
+    // PRD §9.7: "Ulasan Google" via Places API (New). Key + Place ID in server env only; empty = the site shows its Maps fallback.
+    'google_places' => [
+        'key' => env('GOOGLE_PLACES_API_KEY', ''),
+        'place_id' => env('GOOGLE_PLACE_ID', ''),
+        'maps_url' => env('GOOGLE_MAPS_URL', 'https://maps.app.goo.gl/mjH8eWLpWKMVzvxi8'),
+        'cache_hours' => (int) env('GOOGLE_REVIEWS_CACHE_HOURS', 6),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

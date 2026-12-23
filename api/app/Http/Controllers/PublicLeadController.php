@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLeadRequest;
 use App\Jobs\SendLeadMessages;
+use App\Models\BookingFeedItem;
 use App\Models\Lead;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,14 @@ class PublicLeadController extends Controller
             'theme' => $data['theme'] ?? null,
             'status' => 'baru',
         ]);
+
+        // /booking: also a "Booking terbaru" entry, hidden until the admin records the customer's consent.
+        if ($lead->origin === 'booking') {
+            BookingFeedItem::query()->create([
+                'name' => mb_substr($lead->name, 0, 40), 'event_date' => $lead->event_date, 'booked_at' => $lead->created_at,
+                'source' => 'form', 'consent' => false, 'lead_id' => $lead->id,
+            ]);
+        }
 
         SendLeadMessages::dispatch($lead->id)->afterCommit();
 

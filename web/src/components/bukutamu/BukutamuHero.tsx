@@ -10,6 +10,7 @@ import { DigitalGuestbookMock } from './DigitalGuestbookMock'
 import { bukutamuHeroFeatures } from './bukutamu-hero-features'
 import { bukutamuCompare, type CompareImage } from '../../data/bukutamu-hero'
 import { trackLeadClick } from '../../lib/analytics'
+import { useSiteContent } from '../../lib/site-content'
 import './bukutamu-hero.css'
 
 function layer(image: CompareImage | null, mock: ReactNode) {
@@ -17,8 +18,21 @@ function layer(image: CompareImage | null, mock: ReactNode) {
   return <img className="bkh-img" src={image.src} alt={image.alt} width={image.width} height={image.height} draggable={false} decoding="async" />
 }
 
+/** Wraps the first occurrence of `highlight` in the blue mark. */
+function marked(line: string, highlight: string): ReactNode {
+  const i = highlight ? line.indexOf(highlight) : -1
+  if (i < 0) return line
+  return <>{line.slice(0, i)}<span className="hero-mark">{highlight}</span>{line.slice(i + highlight.length)}</>
+}
+
 export function BukutamuHero() {
   const { before, after, labels, windowTitle } = bukutamuCompare
+  // Admin › Halaman Produk › Bukutamu once the bundle is in; the code copy (same text as the CMS default) until then.
+  const page = useSiteContent()?.pages.bukutamu
+  const line1 = page?.heroTitle ?? 'Bukutamu digital,'
+  const line2 = page ? page.heroTitleLine2 : 'tamu datang tanpa antre'
+  const highlight = page ? page.heroHighlight : 'tanpa antre'
+  const subtitle = page?.heroSubtitle ?? 'Catat kehadiran lewat QR atau selfie, pantau tamu yang hadir, dan atur meja dalam satu tempat.'
   return <section className="hero bkh" aria-labelledby="bkh-title">
     <div className="hero-grid" aria-hidden="true" />
     <div className="container hero-inner">
@@ -28,10 +42,10 @@ export function BukutamuHero() {
         </div>
         <p className="eyebrow">Bukutamu Digital</p>
         <h1 id="bkh-title">
-          <span className="hero-line"><span className="hero-line-inner">Bukutamu digital,</span></span>
-          <span className="hero-line"><span className="hero-line-inner">tamu datang <span className="hero-mark">tanpa antre</span></span></span>
+          <span className="hero-line"><span className="hero-line-inner">{line2 ? line1 : marked(line1, highlight)}</span></span>
+          {line2 && <span className="hero-line"><span className="hero-line-inner">{marked(line2, highlight)}</span></span>}
         </h1>
-        <p className="hero-description">Catat kehadiran lewat QR atau selfie, pantau tamu yang hadir, dan atur meja dalam satu tempat.</p>
+        <p className="hero-description">{subtitle}</p>
         <div className="hero-actions">
           <Button asChild className="has-beam"><Link to="/#form-lead" onClick={() => trackLeadClick('bukutamu')}><BorderBeam />Konsultasi Sekarang<ArrowRight size={18} strokeWidth={2} aria-hidden="true" className="cta-arrow" /></Link></Button>
           <Button asChild variant="outline" className="has-beam"><Link to="/bukutamu#bukutamu"><BorderBeam delay="-2.5s" />Lihat Fitur</Link></Button>

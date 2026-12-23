@@ -67,7 +67,146 @@ try {
   await admin.getByText('Disimpan di server').waitFor()
   check(/^08\d{8,12}$/.test(await admin.getByLabel('Nomor penerima lead').inputValue()), 'settings loaded from API')
 
-  // 6. Delete the test lead, then logout
+  // 6. Stage 2: theme with a real 10:13 cover → public bundle → delete; seeded packages/FAQ/footer/pages from the API
+  // no-store: /api/site/content is cacheable for 60 s by design
+  const apiGet = path => admin.evaluate(async p => (await fetch(`http://127.0.0.1:8020${p}`, { credentials: 'include', cache: 'no-store', headers: { Accept: 'application/json' } })).json(), path)
+  const themeName = `Tema Uji ${Date.now().toString(36)}`
+  await admin.evaluate(() => { history.pushState({}, '', '/themes/new'); dispatchEvent(new PopStateEvent('popstate')) })
+  await admin.getByRole('button', { name: 'Simpan tema' }).waitFor()
+  await admin.getByLabel('Nama tema').fill(themeName)
+  await admin.getByLabel(/^Exclusive/).check()
+  await admin.getByLabel('Deskripsi').fill('Tema uji otomatis, dihapus lagi setelah tes.')
+  await admin.getByRole('button', { name: 'Tambah fitur RSVP tamu online' }).click()
+  await admin.getByLabel('Harga normal').fill('500000')
+  await admin.getByLabel(/^Harga diskon/).fill('400000')
+  await admin.getByLabel('URL checkout').fill('https://app.diamengundang.id/checkout/tema-uji/')
+  const square = await admin.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 800, height: 800 }); return c.toDataURL('image/png').split(',')[1] })
+  await admin.locator('input[type="file"]').setInputFiles({ name: 'square.png', mimeType: 'image/png', buffer: Buffer.from(square, 'base64') })
+  await admin.getByRole('button', { name: 'Simpan tema' }).click()
+  await admin.getByText('Rasio cover harus 10:13').first().waitFor()
+  const cover = await admin.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1000, height: 1300 }); const g = c.getContext('2d'); g.fillStyle = '#E6ECE2'; g.fillRect(0, 0, 1000, 1300); return c.toDataURL('image/png').split(',')[1] })
+  await admin.locator('input[type="file"]').setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from(cover, 'base64') })
+  await admin.getByRole('button', { name: 'Simpan tema' }).click()
+  await admin.getByText(`Tema ${themeName} ditambahkan di urutan terakhir.`).waitFor()
+  const bundle = await apiGet('/api/site/content')
+  const pub = bundle.themes.find(t => t.name === themeName)
+  check(pub && pub.discountPrice === 400000 && pub.features.includes('RSVP tamu online') && pub.cover, `public theme ${JSON.stringify(pub)}`)
+  if (pub?.cover) check((await admin.request.get(pub.cover)).ok(), 'cover file served')
+  check(bundle.packages.tanpa.length >= 1 && bundle.faqs.landing.length === 9 && bundle.pages.bukutamu.heroHighlight === 'tanpa antre', 'bundle seeds')
+  await admin.getByRole('link', { name: `Edit ${themeName}` }).click()
+  await admin.getByRole('button', { name: 'Hapus tema' }).first().click()
+  await admin.getByRole('alertdialog').getByRole('button', { name: 'Hapus tema' }).click()
+  await admin.getByText(`Tema ${themeName} dihapus.`).waitFor()
+  check(!(await apiGet('/api/admin/themes')).some(t => t.name === themeName), 'theme deleted')
+
+  for (const [path, text] of [['/guestbook-packages', 'Gold'], ['/content/faq', 'Berapa lama undangan selesai dibuat?'], ['/content/features', 'RSVP & Ucapan']]) {
+    await admin.evaluate(p => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')) }, path)
+    await admin.getByText(text, { exact: true }).first().waitFor()
+  }
+  await admin.evaluate(() => { history.pushState({}, '', '/content/footer'); dispatchEvent(new PopStateEvent('popstate')) })
+  const tagline = admin.getByLabel('Tagline')
+  await tagline.waitFor()
+  const before = await tagline.inputValue()
+  await tagline.fill(`${before} (uji)`)
+  await admin.getByRole('button', { name: 'Simpan footer' }).click()
+  await admin.getByText('Footer disimpan.').waitFor()
+  check((await apiGet('/api/site/content')).footer.tagline === `${before} (uji)`, 'footer saved to API')
+  await tagline.fill(before)
+  await admin.getByRole('button', { name: 'Simpan footer' }).click()
+  let restored = false
+  for (let i = 0; i < 20 && !restored; i++) {
+    restored = (await apiGet('/api/admin/footer')).tagline === before
+    if (!restored) await admin.waitForTimeout(300)
+  }
+  check(restored, 'footer restored')
+  await admin.evaluate(() => { history.pushState({}, '', '/content/pages/bukutamu'); dispatchEvent(new PopStateEvent('popstate')) })
+  check(await admin.getByLabel('Judul baris 1').inputValue() === 'Bukutamu digital,', 'product page from API')
+
+  // 6b. Stage 3: announcement + /booking feed consent round trip, and the site rendering CMS data.
+  // Each site visit uses a fresh context, because the bundle is HTTP-cacheable for 60 s.
+  const sitePage = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await ctx.addInitScript(() => { window.__DM_BOOKING_POPUP__ = 'off' })
+    await ctx.route('https://wa.me/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>wa stub</p>' }))
+    const page = await ctx.newPage()
+    return { ctx, page }
+  }
+  const annText = `Promo uji ${Date.now().toString(36)}`
+  await admin.evaluate(() => { history.pushState({}, '', '/promotions/announcement'); dispatchEvent(new PopStateEvent('popstate')) })
+  await admin.getByLabel('Teks promo').waitFor()
+  const annBefore = await apiGet('/api/admin/announcement')
+  await admin.locator('label', { hasText: 'Bar tampil selama jadwal berjalan.' }).getByRole('switch').check()
+  await admin.getByLabel('Teks promo').fill(annText)
+  await admin.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await admin.getByText('Announcement bar disimpan.').waitFor()
+  const dash = await apiGet('/api/admin/dashboard')
+  check(dash.promos.announcement?.text === annText && dash.stats.activePromos >= 1, `dashboard promo ${JSON.stringify(dash.promos)}`)
+
+  const settings = (await apiGet('/api/site/content')).settings
+  const waDigits = settings.siteWhatsapp.replace(/\D/g, '').replace(/^0/, '62')
+  {
+    const { ctx, page } = await sitePage()
+    await page.goto(`${WEB}/`)
+    await page.locator('.announcement', { hasText: annText }).waitFor({ timeout: 10000 })
+    await page.goto(`${WEB}/tema`)
+    const cd = await page.locator('.cd-btn').getAttribute('href')
+    check(cd?.startsWith(`https://wa.me/${waDigits}?`), `custom design wa ${cd}`)
+    await page.goto(`${WEB}/bukutamu`)
+    await page.locator('#harga').waitFor({ timeout: 10000 })
+    check(await page.locator('.bkp-note').count() === 0, 'CMS pricing shows no "Contoh" note')
+    await ctx.close()
+  }
+
+  const bookName = `Booking Uji ${Date.now().toString(36)}`
+  {
+    const { ctx, page } = await sitePage()
+    await page.goto(`${WEB}/booking`)
+    await page.fill('#bk-name', bookName)
+    await page.fill('#bk-whatsapp', '081200002222')
+    const posted = page.waitForResponse(r => r.url() === 'http://127.0.0.1:8020/api/leads' && r.request().method() === 'POST')
+    await page.click('.bk-submit')
+    check((await posted).status() === 201, 'booking lead POST')
+    await page.waitForURL(u => u.hostname === 'wa.me', { timeout: 10000 })
+    check(page.url().startsWith(`https://wa.me/${waDigits}?`), `booking redirect ${page.url()}`)
+    await ctx.close()
+  }
+  const feedItem = (await apiGet('/api/admin/booking/feed')).find(f => f.name === bookName)
+  check(feedItem && feedItem.consent === false && feedItem.source === 'form', `form feed entry ${JSON.stringify(feedItem)}`)
+  check(!(await apiGet('/api/site/content')).booking.feed.some(f => f.name === bookName), 'unconsented entry hidden from the site')
+  await admin.evaluate(() => { history.pushState({}, '', '/promotions/popup'); dispatchEvent(new PopStateEvent('popstate')) })
+  await admin.getByRole('switch', { name: `Tampilkan ${bookName} di situs` }).check()
+  let shown = false
+  for (let i = 0; i < 20 && !shown; i++) {
+    shown = (await apiGet('/api/site/content')).booking.feed.some(f => f.name === bookName)
+    if (!shown) await admin.waitForTimeout(300)
+  }
+  check(shown, 'consented entry in the bundle')
+  {
+    const { ctx, page } = await sitePage()
+    await page.goto(`${WEB}/booking`)
+    await page.locator('.bk-feed-name', { hasText: bookName }).first().waitFor({ timeout: 10000 })
+    await ctx.close()
+  }
+  // cleanup: feed entry, its lead, announcement back to how it was
+  await admin.getByRole('button', { name: `Hapus ${bookName}` }).click()
+  await admin.getByRole('alertdialog').getByRole('button', { name: /^Hapus/ }).click()
+  await admin.getByRole('switch', { name: `Tampilkan ${bookName} di situs` }).waitFor({ state: 'detached' })
+  const bookLead = await apiGet(`/api/admin/leads?q=${encodeURIComponent(bookName)}`)
+  for (const l of bookLead.items ?? []) {
+    await admin.evaluate(async id => {
+      const xsrf = decodeURIComponent(document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '')
+      await fetch(`http://127.0.0.1:8020/api/admin/leads/${id}`, { method: 'DELETE', credentials: 'include', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf } })
+    }, l.id)
+  }
+  check((await apiGet(`/api/admin/leads?q=${encodeURIComponent(bookName)}`)).total === 0, 'booking lead deleted')
+  await admin.evaluate(() => { history.pushState({}, '', '/promotions/announcement'); dispatchEvent(new PopStateEvent('popstate')) })
+  await admin.getByLabel('Teks promo').waitFor()
+  await admin.getByLabel('Teks promo').fill(annBefore.text)
+  await admin.locator('label', { hasText: 'Bar tampil selama jadwal berjalan.' }).getByRole('switch').setChecked(annBefore.active)
+  await admin.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await admin.getByText('Announcement bar disimpan.').waitFor()
+
+  // 7. Delete the test lead, then logout
   await admin.goto(`${ADMIN}/leads?q=${encodeURIComponent(name)}`)
   await admin.getByRole('link', { name }).first().click()
   await admin.getByRole('button', { name: 'Hapus', exact: true }).click()

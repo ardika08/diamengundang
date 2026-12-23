@@ -202,7 +202,9 @@ export function sourceLabel(source: string): string {
  * production build reports `not-configured` so a real lead is never silently lost.
  */
 export async function submitLead(payload: LeadPayload | BookingPayload): Promise<LeadResult> {
-  const endpoint = (import.meta.env.VITE_LEAD_ENDPOINT ?? '').trim()
+  // VITE_LEAD_ENDPOINT wins; otherwise the Laravel API's POST /api/leads when VITE_API_URL is set.
+  const apiBase = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim().replace(/\/$/, '')
+  const endpoint = ((import.meta.env.VITE_LEAD_ENDPOINT as string | undefined) ?? '').trim() || (apiBase ? `${apiBase}/api/leads` : '')
   if (endpoint) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), LEAD_TIMEOUT_MS)

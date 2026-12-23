@@ -1,3 +1,5 @@
+import { CMS_ENABLED, loadSiteContent } from '../lib/site-content'
+
 export type Testimonial = {
   id: string
   /** Instagram post/reel permalink. Without a valid one the card renders as a static poster with no play button. */
@@ -26,5 +28,6 @@ const placeholder: Testimonial[] = [
 ]
 
 export async function getTestimonials(): Promise<Testimonial[]> {
+  if (CMS_ENABLED) return ((await loadSiteContent())?.testimonials ?? []).slice(0, MAX_TESTIMONIALS)
   return placeholder.slice(0, MAX_TESTIMONIALS)
 }

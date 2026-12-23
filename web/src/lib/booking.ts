@@ -1,6 +1,8 @@
 import { getBookingSeed, type BookingConfig, type BookingFeedItem, type MonthlyQuota } from '../data/booking'
+import { CMS_ENABLED, DEFAULT_WA_NUMBER, type SiteContent } from './site-content'
 
-export const ADMIN_WHATSAPP = '6285924540663'
+/** Fallback wa.me number; components read the CMS number via `useWaNumber()`. */
+export const ADMIN_WHATSAPP = DEFAULT_WA_NUMBER
 
 const WIB_MS = 7 * 3600_000
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -95,9 +97,19 @@ type DevWindow = Window & { __DM_BOOKING_POPUP__?: string }
  * `?bookingPopup=off|before|after|full|low|unset` and `?bookingEnd=none`; verify.mjs sets
  * `window.__DM_BOOKING_POPUP__ = 'off'` so unrelated landing checks are not interrupted by the popup.
  */
-export function getBookingData(now: number = Date.now()): BookingData {
-  // TODO: replace the seed with the CMS/Laravel booking endpoint.
-  const config = getBookingSeed(now)
+export function getBookingData(now: number = Date.now(), content: SiteContent | null = null): BookingData {
+  // CMS on: real data only (popup off until the bundle arrives). CMS off: the local seed (dev preview / verify).
+  const config: BookingConfig = CMS_ENABLED
+    ? {
+        isPlaceholder: false,
+        popup: content
+          ? { active: content.booking.popup.active, startsAt: content.booking.popup.startsAt ?? undefined, endsAt: content.booking.popup.endsAt ?? undefined }
+          : { active: false },
+        // Copies: the dev hooks below mutate rows, and the bundle is shared.
+        quotas: (content?.booking.quotas ?? []).map(q => ({ ...q })),
+        feed: content?.booking.feed ?? [],
+      }
+    : getBookingSeed(now)
   let popupDisabled = false
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search)
@@ -132,12 +144,12 @@ export function countdownParts(endMs: number, now: number = Date.now()) {
 }
 
 /** wa.me link to the admin with a prefilled booking message. Never includes the visitor's phone number. */
-export function buildBookingWhatsAppUrl({ name, eventDate, theme }: { name: string; eventDate?: string; theme?: string }): string {
+export function buildBookingWhatsAppUrl({ name, eventDate, theme }: { name: string; eventDate?: string; theme?: string }, number: string = ADMIN_WHATSAPP): string {
   const lines = [
     'Halo Diamengundang, saya ingin booking slot undangan.',
     `Nama: ${name}`,
     `Tanggal acara: ${eventDate ? formatDateKey(eventDate) : 'Belum ditentukan'}`,
     `Tema: ${theme || 'Minta rekomendasi admin'}`,
   ]
-  return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`
+  return `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`
 }

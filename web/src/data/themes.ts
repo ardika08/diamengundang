@@ -1,4 +1,5 @@
 import type { ThemeCategory } from './recent-activity'
+import { CMS_ENABLED, loadSiteContent } from '../lib/site-content'
 
 export type { ThemeCategory }
 
@@ -154,6 +155,7 @@ const placeholderThemes: Theme[] = RAW.map((row, i) => {
 
 // Replace with the CMS API when Laravel exists; no invented endpoint.
 export async function getThemes(): Promise<Theme[]> {
+  if (CMS_ENABLED) return ((await loadSiteContent())?.themes ?? []).slice().sort((a, b) => a.order - b.order)
   return placeholderThemes.slice().sort((a, b) => a.order - b.order)
 }
 

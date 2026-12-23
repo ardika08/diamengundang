@@ -1,4 +1,5 @@
 import { GOOGLE_MAPS_URL } from './google-reviews'
+import { toWaDigits, type CmsFooter } from '../lib/site-content'
 
 /**
  * Footer seed content. Footer is CMS-managed per PRD §5.4 (logo, kontak, sosial media, tautan,
@@ -92,6 +93,35 @@ export const FOOTER_DATA: FooterData = {
   ],
   copyright: 'Copyright ©{year} All rights reserved | Diamengundang',
   backToTopLabel: 'Ke atas',
+}
+
+/** "085924540663" → "0859-2454-0663" (groups of 4, the format the footer has always shown). */
+function formatPhone(local: string): string {
+  const d = local.replace(/\D/g, '')
+  return d.replace(/(\d{4})(?=\d)/g, '$1-')
+}
+
+/** Admin › Konten › Footer → the footer shape. Empty contact/social fields are left out. */
+export function footerFromCms(cms: CmsFooter): FooterData {
+  const contacts: FooterContact[] = []
+  if (cms.whatsapp) contacts.push({ id: 'whatsapp', label: formatPhone(cms.whatsapp), href: `https://wa.me/${toWaDigits(cms.whatsapp)}`, external: true })
+  if (cms.email) contacts.push({ id: 'email', label: cms.email, href: `mailto:${cms.email}`, external: false })
+  if (cms.address) contacts.push({ id: 'address', label: cms.address, href: cms.mapsUrl || GOOGLE_MAPS_URL, external: true })
+  const socials: FooterSocial[] = []
+  if (cms.instagramUrl) socials.push({ id: 'instagram', label: 'Instagram Diamengundang', href: cms.instagramUrl })
+  if (cms.tiktokUrl) socials.push({ id: 'tiktok', label: 'TikTok Diamengundang', href: cms.tiktokUrl })
+  return {
+    ...FOOTER_DATA,
+    tagline: cms.tagline,
+    contacts,
+    socials,
+    groups: cms.groups.map(g => ({
+      id: g.id,
+      title: g.title,
+      links: g.links.map(l => ({ label: l.label, to: l.url, ...(l.url === '/#form-lead' ? { leadSource: 'footer' as const } : {}) })),
+    })),
+    copyright: cms.copyright || FOOTER_DATA.copyright,
+  }
 }
 
 /** Fills the `{year}` placeholder with the current year (or a supplied one for tests). */

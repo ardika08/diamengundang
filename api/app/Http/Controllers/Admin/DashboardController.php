@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\LeadPresenter;
+use App\Models\BookingQuota;
 use App\Models\Lead;
 use App\Models\LeadMessageLog;
+use App\Support\Promo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 
-/** `DashboardData` (admin/src/lib/api/types.ts). Promo/quota parts are filled in once the promo tables exist (stage 3). */
+/** `DashboardData` (admin/src/lib/api/types.ts). */
 class DashboardController extends Controller
 {
     public function __invoke(): JsonResponse
@@ -32,21 +34,28 @@ class DashboardController extends Controller
                 ];
             });
 
+        $announcement = Promo::announcement()->data;
+        $popup = Promo::popup()->data;
+        $announcementLive = Promo::isLive($announcement) && trim($announcement['text'] ?? '') !== '';
+        $popupLive = Promo::isLive($popup);
+        $quota = BookingQuota::query()->find(Promo::month());
+        $nextMonth = Promo::month(1);
+
         return response()->json([
             'stats' => [
                 'newLeads7d' => Lead::query()->where('created_at', '>=', Carbon::now()->subDays(7))->count(),
                 'newLeadsToday' => Lead::query()->where('created_at', '>=', $now->copy()->startOfDay()->utc())->count(),
                 'failedLeads' => $failed->count(),
-                'quota' => null,
-                'activePromos' => 0,
+                'quota' => $quota?->toArrayPublic(),
+                'activePromos' => (int) $announcementLive + (int) $popupLive,
             ],
             'failedLeads' => $failed->values()->all(),
             'recentLeads' => Lead::query()->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get()->map(fn (Lead $l) => LeadPresenter::summary($l))->all(),
             'promos' => [
-                'announcement' => null,
-                'popup' => null,
-                'nextMonth' => $now->copy()->startOfMonth()->addMonth()->format('Y-m'),
-                'nextMonthQuotaSet' => false,
+                'announcement' => trim($announcement['text'] ?? '') !== '' ? ['live' => $announcementLive, 'text' => $announcement['text'], 'endsAt' => $announcement['endsAt'] ?? null] : null,
+                'popup' => ['live' => $popupLive, 'endsAt' => $popup['endsAt'] ?? null],
+                'nextMonth' => $nextMonth,
+                'nextMonthQuotaSet' => BookingQuota::query()->whereKey($nextMonth)->exists(),
             ],
         ]);
     }

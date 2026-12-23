@@ -1,3 +1,5 @@
+import { CMS_ENABLED, loadSiteContent } from '../lib/site-content'
+
 export type Feature = {
   id: string
   /** Optional CMS key; only rsvp / countdown / qr map to a code-managed mini-UI. */
@@ -26,5 +28,6 @@ const placeholderFeatures: Feature[] = [
 
 // Replace with the CMS API when Laravel exists; no invented endpoint.
 export async function getFeatures(): Promise<Feature[]> {
+  if (CMS_ENABLED) return ((await loadSiteContent())?.features ?? []).slice().sort((a, b) => a.order - b.order)
   return placeholderFeatures.slice().sort((a, b) => a.order - b.order)
 }

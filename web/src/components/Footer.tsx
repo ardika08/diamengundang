@@ -1,8 +1,9 @@
-import type { MouseEvent, ReactNode } from 'react'
+import { useMemo, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUp, Mail, MapPin } from 'lucide-react'
-import { FOOTER_DATA, formatCopyright, type FooterContactKind } from '../data/footer'
+import { FOOTER_DATA, footerFromCms, formatCopyright, type FooterContactKind } from '../data/footer'
 import { trackLeadClick } from '../lib/analytics'
+import { useSiteContent } from '../lib/site-content'
 
 // lucide-react ships no brand icons, so the Instagram, TikTok and WhatsApp glyphs are inlined.
 function InstagramGlyph() {
@@ -27,7 +28,9 @@ const CONTACT_ICONS: Record<FooterContactKind, ReactNode> = {
  * the section after navigating back to "/" from other routes.
  */
 export function Footer() {
-  const { wordmark, tagline, contacts, socials, groups, copyright, backToTopLabel } = FOOTER_DATA
+  const cms = useSiteContent()?.footer
+  const data = useMemo(() => (cms ? footerFromCms(cms) : FOOTER_DATA), [cms])
+  const { wordmark, tagline, contacts, socials, groups, copyright, backToTopLabel } = data
 
   const scrollToTop = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()
@@ -86,7 +89,13 @@ export function Footer() {
                 <h3 className="ft-col-title" id={`ft-col-${group.id}`}>{group.title}</h3>
                 <ul role="list" aria-labelledby={`ft-col-${group.id}`}>
                   {group.links.map(link => (
-                    <li key={link.to}>
+                    <li key={`${link.to}|${link.label}`}>
+                      {/^(https?:|mailto:)/.test(link.to) ? (
+                        <a className="ft-link" href={link.to} {...(link.to.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                          {link.label}
+                          {!link.to.startsWith('mailto:') && <span className="sr-only"> (tab baru)</span>}
+                        </a>
+                      ) : (
                       <Link
                         className="ft-link"
                         to={link.to}
@@ -94,6 +103,7 @@ export function Footer() {
                       >
                         {link.label}
                       </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

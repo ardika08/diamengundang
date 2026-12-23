@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, CircleAlert, Headset, Users, X } from 'lucide-react'
 import { getBookingData, resolveQuota } from '../../lib/booking'
+import { useSiteContent } from '../../lib/site-content'
 import { trackPromoPopupCtaClick, trackPromoPopupView } from '../../lib/analytics'
 import { BookingQuota } from './BookingQuota'
 
@@ -37,7 +38,8 @@ const isTyping = (el: Element | null) => el instanceof HTMLElement && el.matches
  * visitor is typing in a field, or while #form-lead is on screen; it opens as soon as the condition clears.
  */
 export function BookingPopup() {
-  const [data] = useState(() => getBookingData())
+  const content = useSiteContent()
+  const data = useMemo(() => getBookingData(undefined, content), [content])
   const quota = useMemo(() => resolveQuota(data.config.quotas), [data])
   const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)

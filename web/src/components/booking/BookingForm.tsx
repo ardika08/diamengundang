@@ -3,6 +3,7 @@ import { Check, ChevronDown, CircleAlert, ShieldCheck } from 'lucide-react'
 import { getThemes, THEME_CATEGORIES, type Theme } from '../../data/themes'
 import { LEAD_MESSAGES, normalizePhone, submitLead, todayISO, validateLeadField } from '../../lib/lead'
 import { buildBookingWhatsAppUrl } from '../../lib/booking'
+import { useWaNumber } from '../../lib/site-content'
 import { trackBookingFormStart, trackBookingFormSubmit, trackWhatsAppRedirect } from '../../lib/analytics'
 import { WhatsAppGlyph } from './WhatsAppGlyph'
 
@@ -50,6 +51,7 @@ export function BookingForm() {
   const [honeypot, setHoneypot] = useState('')
   const [waUrl, setWaUrl] = useState('')
   const [themes, setThemes] = useState<Theme[]>([])
+  const waNumber = useWaNumber()
   const touched = useRef<Set<Field>>(new Set())
   const doneRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
@@ -122,7 +124,7 @@ export function BookingForm() {
   const attempt = async () => {
     if (status === 'loading') return
     const next = { ...values, whatsapp: values.whatsapp.trim() ? normalizePhone(values.whatsapp).value : '' }
-    const url = buildBookingWhatsAppUrl({ name: collapse(next.name), eventDate: next.eventDate || undefined, theme: themeLabel(next.theme) })
+    const url = buildBookingWhatsAppUrl({ name: collapse(next.name), eventDate: next.eventDate || undefined, theme: themeLabel(next.theme) }, waNumber)
     setWaUrl(url)
     // Honeypot: fake success, no request, no analytics, no redirect.
     if (honeypot.trim()) { setStatus('success'); return }
@@ -141,7 +143,8 @@ export function BookingForm() {
       whatsapp: next.whatsapp,
       ...(next.eventDate ? { eventDate: next.eventDate } : {}),
       ...(collapse(next.city) ? { city: collapse(next.city) } : {}),
-      ...(next.theme ? { theme: next.theme } : {}),
+      // Readable "Nama (Kategori)" so the admin's WhatsApp notice and lead detail need no id lookup.
+      ...(next.theme ? { theme: themeLabel(next.theme) || next.theme } : {}),
       website: '',
     })
     if (!result.ok) { setStatus('error'); return }

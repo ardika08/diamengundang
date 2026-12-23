@@ -1,3 +1,5 @@
+import { CMS_ENABLED, useSiteContent } from '../lib/site-content'
+
 export type AnnouncementColor = 'dark' | 'blue'
 
 export type AnnouncementConfig = {
@@ -13,11 +15,11 @@ export type AnnouncementConfig = {
 }
 
 /**
- * Local placeholder until the CMS API exists (PRD §6.9). The bar renders only
+ * Local config used without the CMS (PRD §6.9). The bar renders only
  * when `active` is true, within `start`/`end`, and `text` is non-empty. Keep
- * `active: false` to leave it off; no backend is invented here.
+ * `active: false` to leave it off.
  */
-const announcement: AnnouncementConfig = {
+const localAnnouncement: AnnouncementConfig = {
   text: '',
   url: undefined,
   color: 'dark',
@@ -40,6 +42,14 @@ function withinSchedule(start?: string, end?: string, now: Date = new Date()): b
 }
 
 export function AnnouncementBar() {
+  const content = useSiteContent()
+  // CMS on: Admin › Promo › Announcement Bar (null = off). CMS off: the local config above.
+  const cms = content?.announcement
+  const announcement: AnnouncementConfig = CMS_ENABLED
+    ? cms
+      ? { text: cms.text, url: cms.url ?? undefined, color: cms.color, active: true, start: cms.startsAt ?? undefined, end: cms.endsAt ?? undefined }
+      : { ...localAnnouncement, active: false }
+    : localAnnouncement
   if (!announcement.active || !announcement.text?.trim() || !withinSchedule(announcement.start, announcement.end)) return null
   const safeUrl = announcement.url && /^(https?:\/\/|\/(?!\/)|#)/i.test(announcement.url) ? announcement.url : undefined
   return <aside className={`announcement announcement-${announcement.color}`} aria-label="Pengumuman">{safeUrl ? <a href={safeUrl}>{announcement.text}</a> : <p>{announcement.text}</p>}</aside>

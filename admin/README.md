@@ -29,8 +29,9 @@ node scripts/verify.mjs           # needs the dev server + Edge; run `npm run bu
 
 ## API
 
-The Laravel backend lives in `../api` (stage 1 built: auth, Leads, dashboard lead parts, Settings; other modules still
-mock-only — see `../api/README.md`). `npm run dev:api -- --host 127.0.0.1` serves this app on port 5176 against the local API
+The Laravel backend lives in `../api` (stages 1–3 built: auth, Leads, dashboard, Settings, Themes, Packages,
+Konten incl. Footer and Halaman Produk, Promo — see `../api/README.md`). A /booking form lead also appears under
+"Booking terbaru" with the switch off; turn it on only after the customer agreed to show their name. `npm run dev:api -- --host 127.0.0.1` serves this app on port 5176 against the local API
 (`http://127.0.0.1:8020`); `node scripts/verify-api.mjs` is the browser E2E across site, API and admin.
 Leads from the /booking form have `origin: 'booking'`, an optional `theme`, and `eventDate`/`city`/`source` may be `null`
 (shown as "Booking slot" / "—"). `src/lib/api/` exposes one `AdminApi` interface (`types.ts`) with:
@@ -45,7 +46,7 @@ Dev hooks on any page: `?mock=empty`, `?mock=error`, `?mock=slow`, `?mock=resend
 Reset link test: `/reset-password?token=abc&email=admin%40diamengundang.id` (`token=expired` returns the expired state).
 Mock state (62 sample leads, 10 sample themes, the 6 sample packages from `web/src/data/bukutamu-pricing.ts`, and the site's placeholder activity/testimonial/feature/FAQ/footer seeds) lives in memory: edits survive client-side navigation but reset on a full reload.
 
-### Laravel contract (built in `../api` for auth, leads, dashboard, settings; the rest is still the proposal)
+### Laravel contract (built in `../api`)
 
 | Method | Path | Notes |
 |---|---|---|

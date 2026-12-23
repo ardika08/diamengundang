@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { Button } from './ui/button'
 import { trackLeadClick } from '../lib/analytics'
+import { useSiteContent } from '../lib/site-content'
 
 const canHover = () => window.matchMedia('(hover: hover) and (min-width: 900px)').matches
 
@@ -12,6 +13,7 @@ export function Navbar() {
   const toggle = useRef<HTMLButtonElement>(null)
   const productToggle = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement | null>(null)
+  const logoUrl = useSiteContent()?.settings.logoUrl
   function close() { setOpen(false); setProducts(false) }
 
   // Thin bottom border fades in once scrolled past 8px (rAF-throttled).
@@ -35,7 +37,10 @@ export function Navbar() {
     else if (open) { setOpen(false); toggle.current?.focus() }
   }}>
     <div className="container nav-row">
-      <Link className="wordmark" to="/" onClick={close} aria-label="Diamengundang, beranda">diamengundang<span aria-hidden="true">.</span></Link>
+      <Link className="wordmark" to="/" onClick={close} aria-label="Diamengundang, beranda">
+        {/* Admin › Pengaturan logo when uploaded; the text wordmark otherwise. */}
+        {logoUrl ? <img className="wordmark-logo" src={logoUrl} alt="" /> : <>diamengundang<span aria-hidden="true">.</span></>}
+      </Link>
       <button className="menu-toggle" ref={toggle} aria-expanded={open} aria-controls="navigation" aria-label={open ? 'Tutup' : 'Menu'} onClick={() => setOpen(!open)}>
         {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
       </button>
