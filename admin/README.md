@@ -13,7 +13,8 @@ Visual source: `wireframes/admin/` (approved 23 Dec 2026). The public site lives
 | 4 | Tema Undangan: list in site order (category filter, search, up/down reorder, delete), create/edit form (category rule, cover upload, price + live preview, Best Seller, features, checkout/demo URL, unsaved-changes guard) | Done (no wireframe) |
 | 5 | Paket Bukutamu: per usher mode (Tanpa/Pakai Usher, mode in the URL), reorder within the mode, create/edit (name, mode, short description, price + preview, Terlaris, features, approximate card preview), move a package to the other mode, delete; notes when a mode does not have exactly 3 packages (site fan layout) or has more than one Terlaris | Done (no wireframe) |
 | 6 | Konten: Aktivitas Terkini (`/content/activity`, active toggle, note when <3 active, consent note), Testimoni (`/content/testimonials`, Instagram permalink validated + normalized like the site, handle/name/quote, optional 9:16 poster ≤1 MB with approximate card preview, note when >6 active), Fitur (`/content/features`, icon from the site whitelist, optional mini-UI RSVP/Countdown/QR unique per feature, "tanpa batas" warning), FAQ (`/content/faq`, page context chips in `?context=`, order per context, move context, notes that /tema and /bukutamu don't show FAQ yet), Footer (`/content/footer`, single document: tagline, contacts, socials, link groups ≤4 × ≤8 links, copyright with `{year}`)., Halaman Produk (`/content/pages` + `/content/pages/:key` for `tema`/`bukutamu`, owner decision 23 Dec 2026: hero title line 1 + optional line 2 (≤24 chars each, the site keeps them `nowrap`), optional highlighted words that must appear verbatim, subtitle, SEO title ≤60, optional meta description ≤160 with length hint, optional 1200 × 630 share image ≤1 MB, hero + Google previews). Lists share `pages/content/content-list.tsx` + `content-form.tsx` | Done (no wireframe) |
-| 7–8 | Promo, Pengaturan | Routes exist and show an honest "sedang dibangun" placeholder |
+| 7 | Promo: Announcement Bar (`/promotions/announcement`, single document: text ≤120, optional `/path`/`#anchor`/https link, colour Gelap/Biru, active, optional WIB start/end, live state badge + bar preview) and Popup Booking (`/promotions/popup`: schedule with live state, end = /booking countdown; monthly quota cards incl. current/next month placeholders, add/edit dialog with filled ≤ quota, delete, full/unset notes; "Booking terbaru" newest first with source Form/Manual, per-entry consent switch (only consented entries are public), manual add with required consent, delete). Dashboard promo stats now come from the same mock state | Done (no wireframe) |
+| 8 | Pengaturan (`/settings`, PRD §9.8): lead recipient WhatsApp (08…, warning when it changes), site WhatsApp button number (owner decision 23 Dec 2026: every wa.me button on the site — custom design, Bukutamu packages, "Chat WhatsApp", /booking redirect — reads it instead of the hard-coded 085924540663; "Samakan dengan nomor penerima lead" shortcut + change warning), GA4 Measurement ID (`G-…`) and Meta Pixel ID (15–16 digits), both optional (empty = not installed), logo upload PNG/WebP/SVG ≤512 KB with light/dark preview and "Pakai teks" fallback to the wordmark; links to Footer/Promo for contacts, socials and promos; read-only note that secrets live in server env | Done (no wireframe) |
 
 ## Commands
 
@@ -82,8 +83,18 @@ Content lists: `{list}` = `recent-activities` | `testimonials` | `features` | `f
 | GET/PUT | `/api/admin/footer` | single document (`FooterContent`); `copyright` must contain `{year}` |
 | GET | `/api/admin/pages` | `ProductPage[]` (`tema`, `bukutamu`) |
 | GET | `/api/admin/pages/{key}` | `ProductPage` |
+| GET | `/api/admin/settings` | `SiteSettings` (`lead_recipient_whatsapp`, `site_whatsapp`, `ga4_id`, `meta_pixel_id`, `logo_url`) |
+| POST | `/api/admin/settings` | multipart `_method=PUT`; `logo` file or `remove_logo=1`. Sanitize SVG uploads server-side (strip scripts/event handlers) or rasterize them |
+| GET/PUT | `/api/admin/announcement` | `Announcement` (`text`, `url \| null`, `color: dark \| blue`, `active`, `starts_at`, `ends_at`); end must be after start |
+| GET/PUT | `/api/admin/booking/popup` | `{ active, starts_at, ends_at }` (`ends_at` = /booking countdown target) |
+| GET | `/api/admin/booking/quotas` | `BookingQuota[]` ascending by month |
+| PUT/DELETE | `/api/admin/booking/quotas/{YYYY-MM}` | upsert `{ quota ≥ 1, filled ≤ quota }` / delete |
+| GET | `/api/admin/booking/feed` | `BookingFeedItem[]` newest first (`source: form \| manual`, `consent`) |
+| POST | `/api/admin/booking/feed` | manual entry `{ name, event_date \| null, booked_at, consent: true }` |
+| PATCH/DELETE | `/api/admin/booking/feed/{id}` | `{ consent }` / delete (deleting a feed entry never deletes the lead) |
 | POST | `/api/admin/pages/{key}` | multipart `_method=PUT`: `hero_title`, `hero_title_line2`, `hero_highlight` (must appear in the title), `hero_subtitle`, `seo_title`, `seo_description`, `og_image` file or `remove_og_image=1` |
 
+The public site must only render booking feed entries with `consent = true` (names are public, PRD §16).
 Server rules: testimonial `instagram_url` normalized to `https://www.instagram.com/<p|reel|tv>/<id>/` or rejected; feature `feature_key` ∈ `rsvp|countdown|qr|null`, unique; FAQ question unique per context.
 
 Packages have **no checkout URL**: every package CTA on /bukutamu opens admin WhatsApp with the package name and usher mode

@@ -199,6 +199,56 @@ export type ProductPage = {
 }
 export type ProductPageInput = Omit<ProductPage, 'key' | 'path' | 'ogImageUrl' | 'updatedAt'> & { ogImage?: File | 'remove' }
 
+/* ---------------------------------------------------------------- promotions (PRD §6.9 / §6.10) */
+
+/** Same colour keys as web/src/components/AnnouncementBar.tsx (`.announcement-dark|blue`). */
+export type AnnouncementColor = 'dark' | 'blue'
+/** `announcement_bars`: one bar. Times are ISO 8601 (+07:00 when set from the admin). */
+export type Announcement = {
+  text: string
+  /** "/path", "#anchor" or http(s) URL; null = plain text. */
+  url: string | null
+  color: AnnouncementColor
+  active: boolean
+  startsAt: string | null
+  endsAt: string | null
+  updatedAt: string
+}
+export type AnnouncementInput = Omit<Announcement, 'updatedAt'>
+
+/** `promo_popups`: booking-slot popup on `/` only. `endsAt` is also the /booking countdown target. */
+export type BookingPopup = { active: boolean; startsAt: string | null; endsAt: string | null; updatedAt: string }
+export type BookingPopupInput = Omit<BookingPopup, 'updatedAt'>
+
+/** `booking_feed_items`: "Booking terbaru". Names are public, so only `consent: true` entries are shown on the site. */
+export type BookingFeedItem = {
+  id: string
+  name: string
+  /** YYYY-MM-DD, optional ("belum fix"). */
+  eventDate: string | null
+  bookedAt: string
+  source: 'form' | 'manual'
+  consent: boolean
+}
+export type BookingFeedInput = Pick<BookingFeedItem, 'name' | 'eventDate' | 'bookedAt' | 'consent'>
+
+/** `site_settings` (PRD §9.8): non-secret integration settings. Secrets (StarSender, Mailketing, Google Places) stay in server env (§9.7). */
+export type SiteSettings = {
+  /** Local number, digits only ("08…"): receives the StarSender "lead baru" notification (§6.2). */
+  leadRecipientWhatsapp: string
+  /** Local number ("08…") behind every wa.me button on the site: custom design, Bukutamu packages, /booking redirect,
+   *  closing CTAs (owner decision 23 Dec 2026). Can differ from the lead recipient. */
+  siteWhatsapp: string
+  /** GA4 Measurement ID ("G-…"); empty = GA4 off. */
+  ga4Id: string
+  /** Meta Pixel ID (digits); empty = Pixel off. */
+  metaPixelId: string
+  /** Header/footer logo; null = text wordmark "diamengundang.". */
+  logoUrl: string | null
+  updatedAt: string
+}
+export type SiteSettingsInput = Omit<SiteSettings, 'logoUrl' | 'updatedAt'> & { logo?: File | 'remove' }
+
 export type ApiErrorKind = 'unauthorized' | 'validation' | 'token_invalid' | 'throttled' | 'network' | 'not_configured' | 'not_found' | 'server'
 
 export class ApiError extends Error {
@@ -268,4 +318,24 @@ export interface AdminApi {
   listPages(): Promise<ProductPage[]>
   getPage(key: string): Promise<ProductPage>
   updatePage(key: ProductPageKey, input: ProductPageInput): Promise<ProductPage>
+
+  getAnnouncement(): Promise<Announcement>
+  updateAnnouncement(input: AnnouncementInput): Promise<Announcement>
+
+  getBookingPopup(): Promise<BookingPopup>
+  updateBookingPopup(input: BookingPopupInput): Promise<BookingPopup>
+  /** All booking months, ascending. */
+  listQuotas(): Promise<BookingQuota[]>
+  /** Upsert one booking month (YYYY-MM, WIB). */
+  saveQuota(input: BookingQuota): Promise<BookingQuota>
+  deleteQuota(month: string): Promise<void>
+  /** Newest first. */
+  listBookingFeed(): Promise<BookingFeedItem[]>
+  /** Manual entry (e.g. a booking that came in via WhatsApp). */
+  createBookingFeedItem(input: BookingFeedInput): Promise<BookingFeedItem>
+  setBookingFeedConsent(id: string, consent: boolean): Promise<void>
+  deleteBookingFeedItem(id: string): Promise<void>
+
+  getSettings(): Promise<SiteSettings>
+  updateSettings(input: SiteSettingsInput): Promise<SiteSettings>
 }

@@ -1,4 +1,4 @@
-import { ApiError, type AdminApi, type AdminPackage, type ContentInput, type ContentKind, type FooterContent, type PackageInput, type ProductPage, type ProductPageInput, type AdminTheme, type AdminUser, type DashboardData, type LeadDetail, type LeadFilter, type LeadPage, type ThemeInput } from './types'
+import { ApiError, type AdminApi, type AdminPackage, type ContentInput, type ContentKind, type FooterContent, type PackageInput, type ProductPage, type ProductPageInput, type Announcement, type BookingPopup, type BookingQuota, type BookingFeedItem, type SiteSettings, type AdminTheme, type AdminUser, type DashboardData, type LeadDetail, type LeadFilter, type LeadPage, type ThemeInput } from './types'
 
 /**
  * Laravel adapter (Sanctum SPA cookie auth). Endpoint paths are the PROPOSED contract in admin/README.md;
@@ -80,7 +80,7 @@ function pageForm(p: ProductPageInput) {
 const FIELD_ALIAS: Record<string, string> = {
   normal_price: 'normalPrice', discount_price: 'discountPrice', checkout_url: 'checkoutUrl', demo_url: 'demoUrl', best_seller: 'bestSeller', usher_mode: 'usherMode',
   instagram_url: 'instagramUrl', feature_key: 'featureKey', maps_url: 'mapsUrl', tiktok_url: 'tiktokUrl',
-  hero_title: 'heroTitle', hero_title_line2: 'heroTitleLine2', hero_highlight: 'heroHighlight', hero_subtitle: 'heroSubtitle', seo_title: 'seoTitle', seo_description: 'seoDescription', og_image: 'ogImage',
+  hero_title: 'heroTitle', hero_title_line2: 'heroTitleLine2', hero_highlight: 'heroHighlight', hero_subtitle: 'heroSubtitle', seo_title: 'seoTitle', seo_description: 'seoDescription', og_image: 'ogImage', starts_at: 'startsAt', ends_at: 'endsAt', event_date: 'eventDate', booked_at: 'bookedAt', lead_recipient_whatsapp: 'leadRecipientWhatsapp', site_whatsapp: 'siteWhatsapp', ga4_id: 'ga4Id', meta_pixel_id: 'metaPixelId',
 }
 
 export function createHttpApi(base: string): AdminApi {
@@ -174,5 +174,31 @@ export function createHttpApi(base: string): AdminApi {
     listPages: () => request<ProductPage[]>('GET', '/api/admin/pages'),
     getPage: key => request<ProductPage>('GET', `/api/admin/pages/${encodeURIComponent(key)}`),
     updatePage: (key, input) => request<ProductPage>('POST', `/api/admin/pages/${encodeURIComponent(key)}`, pageForm(input)),
+
+    getAnnouncement: () => request<Announcement>('GET', '/api/admin/announcement'),
+    updateAnnouncement: input => request<Announcement>('PUT', '/api/admin/announcement', snake(input)),
+
+    getBookingPopup: () => request<BookingPopup>('GET', '/api/admin/booking/popup'),
+    updateBookingPopup: input => request<BookingPopup>('PUT', '/api/admin/booking/popup', snake(input)),
+    listQuotas: () => request<BookingQuota[]>('GET', '/api/admin/booking/quotas'),
+    saveQuota: q => request<BookingQuota>('PUT', `/api/admin/booking/quotas/${encodeURIComponent(q.month)}`, { quota: q.quota, filled: q.filled }),
+    async deleteQuota(month) { await request('DELETE', `/api/admin/booking/quotas/${encodeURIComponent(month)}`) },
+    listBookingFeed: () => request<BookingFeedItem[]>('GET', '/api/admin/booking/feed'),
+    createBookingFeedItem: input => request<BookingFeedItem>('POST', '/api/admin/booking/feed', snake(input)),
+    async setBookingFeedConsent(id, consent) { await request('PATCH', `/api/admin/booking/feed/${encodeURIComponent(id)}`, { consent }) },
+    async deleteBookingFeedItem(id) { await request('DELETE', `/api/admin/booking/feed/${encodeURIComponent(id)}`) },
+
+    getSettings: () => request<SiteSettings>('GET', '/api/admin/settings'),
+    updateSettings(input) {
+      const fd = new FormData()
+      fd.set('_method', 'PUT')
+      fd.set('lead_recipient_whatsapp', input.leadRecipientWhatsapp)
+      fd.set('site_whatsapp', input.siteWhatsapp)
+      fd.set('ga4_id', input.ga4Id)
+      fd.set('meta_pixel_id', input.metaPixelId)
+      if (input.logo instanceof File) fd.set('logo', input.logo)
+      if (input.logo === 'remove') fd.set('remove_logo', '1')
+      return request<SiteSettings>('POST', '/api/admin/settings', fd)
+    },
   }
 }

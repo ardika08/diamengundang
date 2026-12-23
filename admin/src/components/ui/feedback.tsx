@@ -6,6 +6,7 @@ const ALERT = {
   danger: { cls: 'bg-danger-soft text-[#7F1D1D]', Icon: AlertTriangle },
   success: { cls: 'bg-success-soft text-[#14532D]', Icon: CheckCircle2 },
   info: { cls: 'bg-primary-soft text-[#0A3A8C]', Icon: Info },
+  warning: { cls: 'bg-warning-soft text-[#713F12]', Icon: AlertTriangle },
 }
 
 export function Alert({ tone = 'info', children, className, ...props }: ComponentProps<'div'> & { tone?: keyof typeof ALERT }) {

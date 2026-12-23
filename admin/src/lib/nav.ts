@@ -24,12 +24,12 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
     { key: 'pages', label: 'Halaman Produk', path: '/content/pages', icon: FileText, ready: true, description: 'Judul hero dan SEO halaman /tema dan /bukutamu.' },
   ] },
   { label: 'Promo', items: [
-    { key: 'announcement', label: 'Announcement Bar', path: '/promotions/announcement', icon: Megaphone, ready: false, description: 'Teks promo di atas navbar.' },
-    { key: 'popup', label: 'Popup Booking', path: '/promotions/popup', icon: CalendarClock, ready: false, description: 'Jadwal, kuota bulanan, dan booking terbaru.' },
+    { key: 'announcement', label: 'Announcement Bar', path: '/promotions/announcement', icon: Megaphone, ready: true, description: 'Teks promo di atas navbar.' },
+    { key: 'popup', label: 'Popup Booking', path: '/promotions/popup', icon: CalendarClock, ready: true, description: 'Jadwal, kuota bulanan, dan booking terbaru.' },
   ] },
 ]
 
-export const SETTINGS_ITEM: NavItem = { key: 'settings', label: 'Pengaturan', path: '/settings', icon: Settings, ready: false, description: 'Nomor admin, GA4, Meta Pixel, logo, kontak, dan sosial media.' }
+export const SETTINGS_ITEM: NavItem = { key: 'settings', label: 'Pengaturan', path: '/settings', icon: Settings, ready: true, description: 'Nomor admin penerima lead, GA4, Meta Pixel, dan logo.' }
 
 export const ALL_NAV: NavItem[] = [...NAV_GROUPS.flatMap(g => g.items), SETTINGS_ITEM]
 

@@ -1,7 +1,7 @@
 import {
   ApiError,
   type AdminApi, type AdminPackage, type PackageInput, type UsherMode, type AdminTheme,
-  type ContentFields, type ContentInput, type ContentKind, type ContentRecord, type FooterContent, type MiniUiKey, type ProductPage, type AdminUser, type DashboardData, type FailedLead, type LeadDetail, type LeadFilter,
+  type ContentFields, type ContentInput, type ContentKind, type ContentRecord, type FooterContent, type MiniUiKey, type ProductPage, type Announcement, type BookingPopup, type BookingQuota, type BookingFeedItem, type SiteSettings, type AdminUser, type DashboardData, type FailedLead, type LeadDetail, type LeadFilter,
   type LeadSource, type LeadStatus, type LeadSummary, type MessageChannel, type MessageLog, type ThemeCategory, type ThemeInput,
 } from './types'
 import { buildXlsx } from './xlsx'
@@ -334,6 +334,37 @@ function findPage(key: string) {
   return p
 }
 
+/* ---------------------------------------------------------------- promotions */
+
+/** Last second of the current WIB month, as ISO. */
+const monthEnd = () => new Date(Date.parse(`${monthKey(1)}-01T00:00:00+07:00`) - 1000).toISOString()
+const isLive = (p: { active: boolean; startsAt: string | null; endsAt: string | null }, now = Date.now()) =>
+  p.active && !(p.startsAt && now < Date.parse(p.startsAt)) && !(p.endsAt && now > Date.parse(p.endsAt))
+
+let announcement: Announcement = { text: 'Promo akhir tahun (contoh)', url: '/tema', color: 'dark', active: true, startsAt: null, endsAt: monthEnd(), updatedAt: ago(3 * 1440) }
+let bookingPopup: BookingPopup = { active: true, startsAt: `${monthKey()}-01T00:00:00+07:00`, endsAt: monthEnd(), updatedAt: ago(3 * 1440) }
+// Next month intentionally unset so the dashboard and popup page show the "isi kuota bulan depan" reminder.
+let quotas: BookingQuota[] = [{ month: monthKey(), quota: 30, filled: 18 }]
+const dateIn = (months: number, day: number) => `${monthKey(months)}-${String(day).padStart(2, '0')}`
+// Same invented names as web/src/data/booking.ts, plus one form booking without consent yet.
+let feed: BookingFeedItem[] = [
+  { id: 'b-1', name: 'Raka & Nisa', eventDate: dateIn(3, 14), bookedAt: ago(18), source: 'form', consent: true },
+  { id: 'b-2', name: 'Arga & Kirana', eventDate: dateIn(2, 20), bookedAt: ago(60), source: 'form', consent: false },
+  { id: 'b-3', name: 'Dimas & Laras', eventDate: dateIn(2, 7), bookedAt: ago(104), source: 'form', consent: true },
+  { id: 'b-4', name: 'Fajar & Intan', eventDate: null, bookedAt: ago(185), source: 'manual', consent: true },
+  { id: 'b-5', name: 'Bima & Sekar', eventDate: dateIn(5, 21), bookedAt: ago(330), source: 'form', consent: true },
+  { id: 'b-6', name: 'Yoga & Putri', eventDate: dateIn(4, 2), bookedAt: ago(1560), source: 'manual', consent: true },
+]
+const sortFeed = () => { feed = [...feed].sort((a, b) => b.bookedAt.localeCompare(a.bookedAt)) }
+function checkSchedule(p: { startsAt: string | null; endsAt: string | null }) {
+  if (p.startsAt && p.endsAt && Date.parse(p.endsAt) <= Date.parse(p.startsAt)) throw new ApiError('validation', 'Periksa isian yang ditandai.', { endsAt: 'Harus setelah waktu mulai.' })
+}
+
+/* ---------------------------------------------------------------- settings */
+
+// Admin number = the one used across the site today (wa.me/6285924540663). Analytics IDs are not known yet, so empty.
+let settings: SiteSettings = { leadRecipientWhatsapp: '085924540663', siteWhatsapp: '085924540663', ga4Id: '', metaPixelId: '', logoUrl: null, updatedAt: ago(9 * 1440) }
+
 /* ---------------------------------------------------------------- dashboard */
 
 function data(): DashboardData {
@@ -355,15 +386,15 @@ function data(): DashboardData {
       newLeads7d: leads.filter(l => new Date(l.createdAt).getTime() >= weekAgo).length,
       newLeadsToday: leads.filter(l => wibDay(l.createdAt) === today).length,
       failedLeads: failedLeads.length,
-      quota: { month: monthKey(), quota: 30, filled: 18 },
-      activePromos: 2,
+      quota: quotas.find(q => q.month === monthKey()) ?? null,
+      activePromos: Number(isLive(announcement) && !!announcement.text.trim()) + Number(isLive(bookingPopup)),
     },
     failedLeads,
     recentLeads: leads.slice(0, 5).map(summary),
     promos: {
-      announcement: { live: true, text: 'Diskon akhir tahun 30%', endsAt: '2026-12-31T16:59:00Z' },
-      popup: { live: true, endsAt: '2027-01-05T16:59:00Z' },
-      nextMonth, nextMonthQuotaSet: false,
+      announcement: announcement.text.trim() ? { live: isLive(announcement), text: announcement.text, endsAt: announcement.endsAt } : null,
+      popup: { live: isLive(bookingPopup), endsAt: bookingPopup.endsAt },
+      nextMonth, nextMonthQuotaSet: quotas.some(q => q.month === nextMonth),
     },
   }
 }
@@ -565,5 +596,49 @@ export const mockApi: AdminApi = {
     const next: ProductPage = { ...cur, ...rest, ogImageUrl: ogImage instanceof File ? URL.createObjectURL(ogImage) : ogImage === 'remove' ? null : cur.ogImageUrl, updatedAt: new Date().toISOString() }
     pages = pages.map(p => p.key === key ? next : p)
     return { ...next }
+  },
+
+  async getAnnouncement() { await wait(300); guard(); return { ...announcement } },
+  async updateAnnouncement(input) {
+    await wait(500); guard()
+    checkSchedule(input)
+    announcement = { ...input, updatedAt: new Date().toISOString() }
+    return { ...announcement }
+  },
+  async getBookingPopup() { await wait(300); guard(); return { ...bookingPopup } },
+  async updateBookingPopup(input) {
+    await wait(500); guard()
+    checkSchedule(input)
+    bookingPopup = { ...input, updatedAt: new Date().toISOString() }
+    return { ...bookingPopup }
+  },
+  async listQuotas() { await wait(300); guard(); return hook() === 'empty' ? [] : quotas.map(q => ({ ...q })) },
+  async saveQuota(input) {
+    await wait(400); guard()
+    if (input.filled > input.quota) throw new ApiError('validation', 'Periksa isian yang ditandai.', { filled: 'Tidak boleh lebih dari kuota.' })
+    quotas = [...quotas.filter(q => q.month !== input.month), { ...input }].sort((a, b) => a.month.localeCompare(b.month))
+    return { ...input }
+  },
+  async deleteQuota(month) { await wait(300); guard(); quotas = quotas.filter(q => q.month !== month) },
+  async listBookingFeed() { await wait(300); guard(); return hook() === 'empty' ? [] : feed.map(f => ({ ...f })) },
+  async createBookingFeedItem(input) {
+    await wait(400); guard()
+    const item: BookingFeedItem = { ...input, name: input.name.trim(), id: `b-${++contentSeq}`, source: 'manual' }
+    feed = [...feed, item]; sortFeed()
+    return { ...item }
+  },
+  async setBookingFeedConsent(id, consent) {
+    await wait(300); guard()
+    if (!feed.some(f => f.id === id)) throw new ApiError('not_found', 'Entri tidak ditemukan.')
+    feed = feed.map(f => f.id === id ? { ...f, consent } : f)
+  },
+  async deleteBookingFeedItem(id) { await wait(300); guard(); feed = feed.filter(f => f.id !== id) },
+
+  async getSettings() { await wait(300); guard(); return { ...settings } },
+  async updateSettings(input) {
+    await wait(600); guard()
+    const { logo, ...rest } = input
+    settings = { ...settings, ...rest, logoUrl: logo instanceof File ? URL.createObjectURL(logo) : logo === 'remove' ? null : settings.logoUrl, updatedAt: new Date().toISOString() }
+    return { ...settings }
   },
 }

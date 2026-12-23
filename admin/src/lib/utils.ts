@@ -72,6 +72,31 @@ export function isHttpUrl(v: string) {
   try { return ['http:', 'https:'].includes(new URL(v).protocol) } catch { return false }
 }
 
+const WIB_MS = 7 * 3600_000
+/** ISO → value for `<input type="datetime-local">` in WIB ("YYYY-MM-DDTHH:mm"). */
+export function toWibInput(iso: string | null) {
+  if (!iso) return ''
+  const t = Date.parse(iso)
+  return Number.isNaN(t) ? '' : new Date(t + WIB_MS).toISOString().slice(0, 16)
+}
+/** `datetime-local` value typed as WIB → ISO with +07:00 (null when empty). */
+export const fromWibInput = (v: string) => (v ? `${v}:00+07:00` : null)
+/** Current WIB month "YYYY-MM", optionally shifted. */
+export function wibMonth(offset = 0, now = Date.now()) {
+  const d = new Date(now + WIB_MS)
+  const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + offset, 1))
+  return `${m.getUTCFullYear()}-${String(m.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+export type LiveState = 'live' | 'scheduled' | 'ended' | 'off'
+/** Same rule as the site: shown only when active and inside the optional start/end window. */
+export function liveState(p: { active: boolean; startsAt: string | null; endsAt: string | null }, now = Date.now()): LiveState {
+  if (!p.active) return 'off'
+  if (p.startsAt && now < Date.parse(p.startsAt)) return 'scheduled'
+  if (p.endsAt && now > Date.parse(p.endsAt)) return 'ended'
+  return 'live'
+}
+
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // Same rule as web/src/lib/instagram.ts: post / reel / reels / tv permalinks, query/hash dropped.
