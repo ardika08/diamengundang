@@ -531,7 +531,7 @@ html.tst-modal-open { overflow: hidden; padding-right: var(--tst-scrollbar, 0px)
 .kcard { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; border-radius: 16px; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .kcard:focus { outline: none; }
 .kcard:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 16px; }
-.kcard-cover { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--color-surface); container-type: inline-size; box-shadow: 0 1px 2px rgba(17, 19, 24, .05), 0 0 0 1px rgba(17, 19, 24, .07); transition: transform 220ms var(--ease), box-shadow 220ms var(--ease); }
+.kcard-cover { position: relative; display: block; width: 100%; aspect-ratio: 10 / 13; border-radius: 14px; overflow: hidden; background: var(--color-surface); container-type: inline-size; box-shadow: 0 1px 2px rgba(17, 19, 24, .05), 0 0 0 1px rgba(17, 19, 24, .07); transition: transform 220ms var(--ease), box-shadow 220ms var(--ease); }
 .kcard:active .kcard-cover { transform: translateY(-1px) scale(.995); }
 @media (hover: hover) and (pointer: fine) {
   .kcard:hover .kcard-cover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgba(17, 19, 24, .3), 0 4px 10px -6px rgba(17, 19, 24, .12), 0 0 0 1px rgba(17, 19, 24, .07); }
@@ -548,7 +548,7 @@ html.tst-modal-open { overflow: hidden; padding-right: var(--tst-scrollbar, 0px)
 .kcard-was { font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--color-muted); text-decoration: line-through; text-decoration-thickness: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kcard-off { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: #e8f0ff; color: var(--color-primary-hover); font: 700 11.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Cover: CSS-only placeholder "invitation website cover" (palette + motif) or a real 3:4 image */
+/* Cover: CSS-only placeholder "invitation website cover" (palette + motif) or a real 10:13 image (owner covers are 1000x1300) */
 .kcover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10% 11% 16%; text-align: center; background: var(--cb); color: var(--ci); overflow: hidden; transition: transform 320ms var(--ease); }
 .kcover-img { padding: 0; background: var(--color-surface); }
 .kcover-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -577,7 +577,7 @@ html.tst-modal-open { overflow: hidden; padding-right: var(--tst-scrollbar, 0px)
 .kempty-btn:hover { background: var(--color-surface); }
 .kempty-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 12px; }
 .kskel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.kskel-cover { aspect-ratio: 3 / 4; border-radius: 14px; }
+.kskel-cover { aspect-ratio: 10 / 13; border-radius: 14px; }
 .kskel-line { height: 14px; border-radius: 6px; }
 .kskel-name { width: 68%; }
 .kskel-price { width: 46%; height: 18px; margin-top: 2px; }
@@ -652,7 +652,7 @@ dialog.kmodal:not([open]) { display: none; }
 @keyframes k-backdrop-out { to { opacity: 0; } }
 .kmodal:not(.is-sheet) { display: grid; grid-template-columns: 400px minmax(0, 1fr); }
 .kmodal:not(.is-sheet) .km-cover { display: grid; place-items: center; padding: 28px; background: var(--color-surface); border-right: 1px solid var(--color-border); overflow-y: auto; max-height: calc(100dvh - 48px); }
-.kmodal:not(.is-sheet) .km-art { position: relative; width: 100%; max-width: 344px; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; container-type: inline-size; box-shadow: 0 24px 48px -24px rgba(17, 19, 24, .38), 0 0 0 1px rgba(17, 19, 24, .06); }
+.kmodal:not(.is-sheet) .km-art { position: relative; width: 100%; max-width: 344px; aspect-ratio: 10 / 13; border-radius: 16px; overflow: hidden; container-type: inline-size; box-shadow: 0 24px 48px -24px rgba(17, 19, 24, .38), 0 0 0 1px rgba(17, 19, 24, .06); }
 .kmodal:not(.is-sheet) .km-thumb { display: none; }
 .kmodal:not(.is-sheet) .km-info { padding: 36px 36px 32px; }
 .km-info { position: relative; min-width: 0; overflow-y: auto; max-height: calc(100dvh - 48px); }
@@ -734,7 +734,7 @@ dialog.kmodal:not([open]) { display: none; }
 .kmodal.is-sheet .km-info { padding: 24px 20px 0; max-height: calc(100dvh - 24px); }
 .kmodal.is-sheet .km-head { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; }
 .kmodal.is-sheet .km-thumb { display: block; }
-.kmodal.is-sheet .km-thumb .km-art { position: relative; width: 104px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; container-type: inline-size; box-shadow: 0 8px 18px -10px rgba(17, 19, 24, .3), 0 0 0 1px rgba(17, 19, 24, .06); }
+.kmodal.is-sheet .km-thumb .km-art { position: relative; width: 104px; aspect-ratio: 10 / 13; border-radius: 12px; overflow: hidden; container-type: inline-size; box-shadow: 0 8px 18px -10px rgba(17, 19, 24, .3), 0 0 0 1px rgba(17, 19, 24, .06); }
 .kmodal.is-sheet .km-headtext { min-width: 0; padding-right: 34px; }
 .kmodal.is-sheet .km-eyebrow { padding-right: 0; font-size: 12.5px; gap: 6px; }
 .kmodal.is-sheet .km-badge { height: 22px; padding: 0 8px; font-size: 10.5px; }

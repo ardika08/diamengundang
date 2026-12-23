@@ -153,7 +153,7 @@ Satu pemilik akun CMS. Mengelola seluruh konten, promo, katalog, paket, lead, da
 4. Jika lupa password, admin memakai reset password via Mailketing.
 5. Admin mengelola konten, katalog, paket, promo, lead, dan pengaturan.
 6. Admin membuka detail lead.
-7. Admin dapat mencari, memfilter, mengubah status, menghapus, export CSV, melihat riwayat WhatsApp, serta kirim ulang WhatsApp gagal.
+7. Admin dapat mencari, memfilter, mengubah status, menghapus, export Excel, melihat riwayat WhatsApp, serta kirim ulang WhatsApp gagal.
 
 ---
 
@@ -200,7 +200,7 @@ Satu pemilik akun CMS. Mengelola seluruh konten, promo, katalog, paket, lead, da
 | Modul | Kemampuan |
 |---|---|
 | Autentikasi | Login, logout, reset password email, show/hide password |
-| Leads | Daftar, detail, cari, filter, ubah status, hapus, export CSV, resend WhatsApp |
+| Leads | Daftar, detail, cari, filter, ubah status, hapus, export Excel (.xlsx), resend WhatsApp |
 | Undangan Digital | CRUD tema, kategori, harga, diskon, badge, fitur, checkout URL, demo URL (opsional), urutan |
 | Bukutamu Digital | CRUD paket, harga, diskon, badge, fitur, checkout URL, urutan |
 | Testimoni | Tambah URL Instagram (post/reel), atur urutan, maksimum 6 tampil; field opsional handle, nama, kutipan, poster; video dibuka dalam modal saat tombol play diklik (`embed.js` dimuat lazy) |
@@ -304,7 +304,7 @@ Nomor penerima admin dikelola dari CMS settings.
 - Data lead disimpan tanpa batas waktu sampai admin menghapus manual.
 - Pencarian berdasarkan nama dan nomor WhatsApp.
 - Filter berdasarkan status dan rentang tanggal.
-- Export daftar lead menjadi CSV.
+- Export daftar lead menjadi file Excel `.xlsx` (keputusan pemilik 23 Desember 2026, menggantikan CSV); isi mengikuti filter aktif, semua sel berupa teks agar angka 0 di depan nomor WhatsApp tidak hilang dan isian form tidak dijalankan sebagai rumus.
 - Hapus lead manual.
 - Ubah status lead manual.
 - Lihat detail lead dan riwayat pengiriman WhatsApp.
@@ -514,7 +514,7 @@ Halaman `/booking`:
 **Acceptance criteria:**
 
 - Lead memiliki status `baru`, `dihubungi`, `selesai`, atau `gagal kirim`.
-- Admin dapat melakukan pencarian, filter, ubah status, hapus, dan export CSV.
+- Admin dapat melakukan pencarian, filter, ubah status, hapus, dan export Excel.
 - Admin dapat melihat alasan gagal kirim.
 - Admin dapat melakukan kirim ulang pesan WhatsApp gagal.
 - Sistem mencatat riwayat pengiriman WhatsApp.
@@ -644,6 +644,8 @@ Catatan: **Ulasan Google tidak punya tabel/entitas database** dan tidak dikelola
 | `admin.diamengundang.id/content/*` | Testimoni, fitur, FAQ, footer |
 | `admin.diamengundang.id/promotions/*` | Announcement bar dan popup |
 | `admin.diamengundang.id/settings` | Pengaturan global |
+
+Status implementasi (23 Desember 2026): aplikasi terpisah di `admin/` (lihat `admin/README.md`), sumber visual `wireframes/admin/`. Sudah dibangun: login, forgot/reset password, kerangka aplikasi (sidebar, header, menu akun, sheet mobile) dan dashboard (ringkasan, lead gagal kirim + kirim ulang, 5 lead terbaru, status promo, pintasan). Juga sudah dibangun tanpa wireframe (keputusan pemilik 23 Desember 2026): **Leads** (§6.4: cari nama/nomor WhatsApp, filter status dan rentang tanggal masuk, 20 per halaman, ubah status manual Baru/Dihubungi/Selesai, hapus dengan konfirmasi, export Excel sesuai filter, detail dengan riwayat WhatsApp per percobaan dan tombol Kirim ulang) dan **Tema Undangan** (§6.5: daftar sesuai urutan katalog dengan naik/turun, filter kategori, tambah/edit/hapus, upload cover rasio 10:13 (1000 × 1300 px) maks. 2 MB, harga normal + diskon dengan pratinjau aturan harga situs, Best Seller, daftar fitur, URL checkout wajib, URL demo opsional, peringatan bila tema Aesthetic menjanjikan foto, peringatan perubahan belum disimpan). Ukuran cover dikonfirmasi pemilik 23 Desember 2026 (contoh "Aesthetic 02", 1000 × 1300); filter tanggal = tanggal lead masuk (disetujui). Route lain sudah ada tetapi menampilkan halaman "Modul ini sedang dibangun". Backend Laravel belum ada: di dev aplikasi memakai data tiruan, sedangkan build produksi tanpa `VITE_ADMIN_API_URL` menolak semua panggilan dan tidak pernah memalsukan login. Usulan kontrak endpoint ada di `admin/README.md`.
 
 ### 9.7 Konfigurasi Rahasia Server
 
@@ -898,10 +900,10 @@ Sumber visual: `wireframes/katalog/` (disetujui). Implementasi: `components/Them
 - Header: eyebrow "Katalog Tema" `#005EFF` 14px/600; h2 "Pilih tema undanganmu." 48px (40,8px tablet, 32px mobile) 800/-0.035em; lead 18/17,6/16px maks 48ch; tautan "Lihat semua tema →" `#005EFF` 15px/600 di kanan bawah header (landing saja).
 - Tabs kategori: 430px, 3 kolom sama, pill aktif putih dengan indikator geser `translateX` 280ms; tinggi tab 44px (40px mobile, 13px/600, chip 18px/10.5px, tabs lebar penuh); chip jumlah `#64748B` (aktif biru di `#E8F0FF`); urutan Aesthetic, Platinum, Exclusive; roving tabindex + ArrowLeft/Right/Home/End, `role="tablist"`/`tab`/`tabpanel` (`aria-controls`, `aria-labelledby`).
 - Grid: 4 kolom ≥1280px, 3 kolom 768–1279px, 2 kolom <768px; gap 24/20/12px, row-gap 32/28/24px. Batch awal 8/6/6, tambah 4/3/4. Ganti breakpoint mereset ke batch awal.
-- Kartu: tanpa kotak luar; cover 3:4 radius 14px (12px mobile) berisi gambar CMS (`<img loading="lazy">` 3:4) atau cover placeholder CSS (palet + motif arch/frame/band/plain, teks "The Wedding of", nama mempelai dengan `&` italic aksen, tanggal, pill "Buka Undangan"; satuan `cqw` dengan `container-type: inline-size`); badge "Best Seller" pill gelap `#111318` 24px uppercase; nama 17px/700 (15px mobile); harga utama 16px/800 + chip diskon `#E8F0FF`/`#004DD6` + harga coret 13,5px `#64748B`. Aturan harga diskon mengikuti §6.5 (tanpa diskon valid = hanya harga normal). Mobile: harga tersusun vertikal.
+- Kartu: tanpa kotak luar; cover 10:13 radius 14px (12px mobile) berisi gambar CMS (`<img loading="lazy">` 10:13; cover pemilik 1000 × 1300 px, dikonfirmasi 23 Desember 2026) atau cover placeholder CSS (palet + motif arch/frame/band/plain, teks "The Wedding of", nama mempelai dengan `&` italic aksen, tanggal, pill "Buka Undangan"; satuan `cqw` dengan `container-type: inline-size`); badge "Best Seller" pill gelap `#111318` 24px uppercase; nama 17px/700 (15px mobile); harga utama 16px/800 + chip diskon `#E8F0FF`/`#004DD6` + harga coret 13,5px `#64748B`. Aturan harga diskon mengikuti §6.5 (tanpa diskon valid = hanya harga normal). Mobile: harga tersusun vertikal.
 - "Muat lebih banyak": tombol outline `#111318` tinggi 52px (44px mobile) di tengah; saat diklik disabled + `aria-busy` + spinner 18px + label "Memuat…" selama 450ms, lalu batch baru masuk; status 14px "Menampilkan X dari Y tema". Fokus pindah ke kartu baru pertama saat tombol menghilang, atau tetap di tombol bila masih ada sisa.
-- Empty state `.kempty` (ikon Inbox, judul "Belum ada tema di kategori ini.", sub, tombol "Lihat kategori Aesthetic") dan skeleton 3:4 dengan shimmer 1.4s (`aria-busy`, sr-only "Memuat tema…").
-- Modal detail: `<dialog>` native, desktop dua kolom 400px + sisa (lebar min(980px, 100vw − 48px), radius 20px): kolom cover `#F8FAFC` dengan art 344px 3:4, kolom info (eyebrow "Kategori · {kategori}" + badge Best Seller, nama 34px/800, deskripsi, "Fitur yang didapat" checklist 2 kolom ikon centang biru, kotak harga `#F8FAFC` dengan harga utama + chip + coret + "Hemat Rp …", tombol "Lihat Demo" outline dan "Checkout Sekarang" biru, catatan "Checkout terbuka di tab yang sama setelah animasi ±2,7 dtk; demo di tab baru." / tanpa klausa demo bila demo tidak ada); tombol tutup X 44px bulat. Mobile (<768px): bottom sheet lebar min(430px, 100vw), radius 20/20/0/0, grabber, head thumbnail 104px + teks, fitur 1 kolom, footer `.km-buy` sticky berisi harga + tombol (Demo 37% / Checkout sisa) tinggi 48px; ≤339px tombol bertumpuk penuh (Checkout di atas). `showModal()`, fokus awal ke tombol tutup, Esc (`cancel` dicegah) / X / klik backdrop menutup dengan animasi (240ms masuk, 190ms keluar; sheet 320/200ms), fokus kembali ke kartu pemicu, scroll terkunci tanpa lompatan (`padding-right` = lebar scrollbar).
+- Empty state `.kempty` (ikon Inbox, judul "Belum ada tema di kategori ini.", sub, tombol "Lihat kategori Aesthetic") dan skeleton 10:13 dengan shimmer 1.4s (`aria-busy`, sr-only "Memuat tema…").
+- Modal detail: `<dialog>` native, desktop dua kolom 400px + sisa (lebar min(980px, 100vw − 48px), radius 20px): kolom cover `#F8FAFC` dengan art 344px 10:13, kolom info (eyebrow "Kategori · {kategori}" + badge Best Seller, nama 34px/800, deskripsi, "Fitur yang didapat" checklist 2 kolom ikon centang biru, kotak harga `#F8FAFC` dengan harga utama + chip + coret + "Hemat Rp …", tombol "Lihat Demo" outline dan "Checkout Sekarang" biru, catatan "Checkout terbuka di tab yang sama setelah animasi ±2,7 dtk; demo di tab baru." / tanpa klausa demo bila demo tidak ada); tombol tutup X 44px bulat. Mobile (<768px): bottom sheet lebar min(430px, 100vw), radius 20/20/0/0, grabber, head thumbnail 104px + teks, fitur 1 kolom, footer `.km-buy` sticky berisi harga + tombol (Demo 37% / Checkout sisa) tinggi 48px; ≤339px tombol bertumpuk penuh (Checkout di atas). `showModal()`, fokus awal ke tombol tutup, Esc (`cancel` dicegah) / X / klik backdrop menutup dengan animasi (240ms masuk, 190ms keluar; sheet 320/200ms), fokus kembali ke kartu pemicu, scroll terkunci tanpa lompatan (`padding-right` = lebar scrollbar).
 - Overlay checkout (`.km-play`, menutup isi dialog): gradient biru pucat `linear-gradient(160deg, #fff 0%, #eef5ff 48%, #d9e8ff 100%)` — **satu-satunya pengecualian gradient dekoratif yang disetujui**, hanya untuk overlay ini; grid 44px biru 7%, glow putih radial 260px di tengah; garis jalan putus-putus biru di bawah roda; garis kecepatan di belakang keranjang. Timeline: keranjang masuk 380ms → tas masuk melengkung 360ms (delay 420ms; ikon `#005EFF` isi putih) → keranjang memantul 260ms (720ms) → tas menyatu 220ms (900ms) → keranjang keluar 520ms (1160ms, garis kecepatan memudar) → "Thank You" 40px/800 (32px sheet) + "Mengarahkan ke halaman checkout…" 14px masuk 380ms (1680ms). Navigasi tab yang sama pada ±2,6–2,7 dtk dihitung dari `finished` animasi "Thank You" (resolve-only), dengan timer batas aman 3,2 dtk. Tidak ada tautan/klik "Lanjut ke checkout". Klik ganda selama animasi diabaikan. Reduced motion: tanpa keranjang/tas/jalan/animasi, "Thank You" statis langsung tampil, navigasi 600ms.
 - Motion katalog: tab switch fade-out 120ms lalu kartu masuk fade-up 10px 300ms stagger 32ms (maks 8 langkah); muat lebih banyak kartu baru fade-up (450ms desktop/tablet, 250ms reduced motion); indikator tab `translateX` 280ms; hover cover naik 4px + zoom cover 1.03; kartu `:active` scale .995. Easing `--ease`.
 - A11y: kartu `<button aria-haspopup="dialog">`, dialog `aria-labelledby`, tabpanel `tabindex="-1"`, status perubahan diumumkan via `role="status"`, focus ring 2px `#005EFF`. URL checkout/demo dari CMS hanya dirender bila `http`/`https`.

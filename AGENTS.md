@@ -1,9 +1,13 @@
 # Repository guidance
 
 ## Layout
-- `web/`: the only application code. React 19 + Vite + TS, Tailwind v4 (styles are hand-written classes in `src/index.css`, not utility classes), shadcn-style `ui/button.tsx`, lucide-react, react-router.
-- No Laravel/MySQL backend exists yet, though the PRD requires one. Do not assume API endpoints exist.
+- `web/`: the public site. React 19 + Vite + TS, Tailwind v4 (styles are hand-written classes in `src/index.css`, not utility classes), shadcn-style `ui/button.tsx`, lucide-react, react-router.
+- `admin/`: the Admin CMS (admin.diamengundang.id), a separate Vite app; Tailwind utilities with brand tokens in `admin/src/index.css`, Radix Dialog/DropdownMenu, relative imports only. Visual source `wireframes/admin/`. Details, mock credentials, dev hooks and the proposed Laravel contract are in `admin/README.md`. Groups 1–4 are built (auth, shell, dashboard, Leads `/leads` + `/leads/:id`, Tema `/themes` + `/themes/new` + `/themes/:id`); other PRD §9.6 routes render an honest "sedang dibangun" placeholder from `admin/src/lib/nav.ts` (`ready: false`). Groups 1–2 had wireframes in `wireframes/admin/`; the owner chose to build 3–4 without wireframes (23 Dec 2026), so for those the React code is the visual source.
+- No Laravel/MySQL backend exists yet, though the PRD requires one. Do not assume API endpoints exist. `admin/src/lib/api/` = one `AdminApi` interface: `VITE_ADMIN_API_URL` → `http.ts` (Sanctum cookies); unset in dev → `mock.ts` (dynamic import, never in production bundles; `admin/scripts/verify.mjs` greps `dist/`); unset in production → every call fails `not_configured`, login is never faked.
 - Requirements: `sales-PRD.md` (not `PRD.md`). Visual spec: PRD §13A + `DESIGN.md`. `.agents/` and `.taste-skill/` are agent tooling/artifacts, not app code.
+
+## Commands (admin: run in `admin/`)
+- `npm run lint`, `npm run typecheck`, `npm run build`, then `node scripts/verify.mjs` (Edge + dev server `npm run dev -- --host 127.0.0.1` on strict port 5175; asserts auth guard/`?next`, generic login failure, show/hide password, dashboard data + resend + sidebar badge, `?mock=empty|error|slow`, forgot/reset flows, mobile sheet focus, Leads filters/URL/search/pagination/status/delete/Excel export (.xlsx text cells)/detail/resend success+failure, Themes filter/reorder focus/delete/create validation/Aesthetic photo warning/cover/unsaved guard/edit, 9 widths incl. module pages, no mock in `dist/`). Mock data is in memory: use client-side clicks (not `page.goto`) when a check depends on an earlier mutation. Playwright waits: use `waitForURL(u => u.pathname === …)`, globs like `**/login` don't match `?next=`.
 
 ## Commands (run in `web/`)
 - `npm run lint` (oxlint), `npm run typecheck` (tsc -b), `npm run build`.

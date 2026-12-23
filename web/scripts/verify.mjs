@@ -782,7 +782,7 @@ for (const [width, height, cols, initial] of [[1920, 1080, 4, 8], [1600, 900, 4,
       const coverEl = c.querySelector('.kcard-cover')
       const cover = coverEl.getBoundingClientRect()
       const ratio = cover.width / cover.height
-      if (Math.abs(ratio - 0.75) > 0.02) gridIssues.push(`${c.dataset.themeId} cover ratio ${ratio.toFixed(3)}`)
+      if (Math.abs(ratio - 10 / 13) > 0.01) gridIssues.push(`${c.dataset.themeId} cover ratio ${ratio.toFixed(3)}`)
       if (getComputedStyle(coverEl).containerType !== 'inline-size') gridIssues.push(`${c.dataset.themeId} cover not a query container`)
       const kc = c.querySelector('.kcover')
       if (kc) {
