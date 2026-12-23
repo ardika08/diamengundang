@@ -11,7 +11,8 @@ export function formatLongDate(d: Date) {
 }
 
 /** "14 Feb 2027" from an ISO date (YYYY-MM-DD), no timezone shift. */
-export function formatShortDate(iso: string) {
+export function formatShortDate(iso: string | null) {
+  if (!iso) return '—'
   const [y, m, d] = iso.split('-').map(Number)
   return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
 }

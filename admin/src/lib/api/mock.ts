@@ -136,7 +136,7 @@ const STATUS_LABEL: Record<LeadStatus, string> = { baru: 'Baru', dihubungi: 'Dih
 function leadsToXlsx(rows: LeadSummary[]) {
   const head = ['Nama', 'WhatsApp', 'Tanggal acara', 'Kota', 'Sumber', 'Sumber lainnya', 'Status', 'Masuk (WIB)']
   const time = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-  const lines = rows.map(l => [l.name, l.whatsapp, l.eventDate, l.city, SOURCE_LABEL[l.source], l.sourceOther ?? '', STATUS_LABEL[l.status], time.format(new Date(l.createdAt))])
+  const lines = rows.map(l => [l.name, l.whatsapp, l.eventDate ?? '', l.city ?? '', l.source ? SOURCE_LABEL[l.source] : 'Booking slot', l.sourceOther ?? '', STATUS_LABEL[l.status], time.format(new Date(l.createdAt))])
   return buildXlsx('Leads', head, lines, [24, 16, 14, 16, 20, 20, 12, 18])
 }
 

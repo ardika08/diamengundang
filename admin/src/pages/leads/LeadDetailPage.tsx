@@ -96,8 +96,9 @@ export function LeadDetailPage() {
     ['Nama', lead.name],
     ['WhatsApp', <a key="wa" href={waLink(lead.whatsapp)} target="_blank" rel="noopener noreferrer" className="-my-[5px] inline-flex min-h-8 items-center font-semibold text-primary tabular-nums hover:underline">{formatPhone(lead.whatsapp)}<span className="sr-only"> (buka WhatsApp, tab baru)</span></a>],
     ['Tanggal acara', formatShortDate(lead.eventDate)],
-    ['Kota asal', lead.city],
-    ['Tahu dari', sourceText(lead)],
+    ['Kota asal', lead.city ?? '—'],
+    lead.origin === 'booking' ? ['Dari', 'Form /booking'] : ['Tahu dari', sourceText(lead)],
+    ...(lead.origin === 'booking' ? [['Tema pilihan', lead.theme || '—'] as [string, ReactNode]] : []),
     ['Masuk', formatDateTimeWib(lead.createdAt)],
   ]
 

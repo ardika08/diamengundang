@@ -13,11 +13,17 @@ export type LeadSummary = {
   id: string
   name: string
   whatsapp: string
-  /** YYYY-MM-DD */
-  eventDate: string
-  city: string
-  source: LeadSource
-  sourceOther?: string
+  /** YYYY-MM-DD. null only for /booking leads (date optional there). */
+  eventDate: string | null
+  /** null only for /booking leads. */
+  city: string | null
+  /** null for /booking leads (that form has no source question). */
+  source: LeadSource | null
+  sourceOther?: string | null
+  /** Which public form sent it. Older mock rows omit it (= landing). */
+  origin?: 'landing' | 'booking'
+  /** /booking form: chosen theme, if any. */
+  theme?: string | null
   status: LeadStatus
   /** ISO timestamp */
   createdAt: string

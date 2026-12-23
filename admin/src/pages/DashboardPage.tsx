@@ -9,7 +9,7 @@ import { useToast } from '../components/ui/toast'
 import { useBadges } from '../components/layout/badges'
 import { API_MODE, ApiError, api, type DashboardData, type FailedLead } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { CHANNEL_LABEL, LEAD_SOURCE_LABEL } from '../lib/labels'
+import { CHANNEL_LABEL, sourceShort } from '../lib/labels'
 import { cn, formatDateTimeWib, formatLongDate, formatMonth, formatRelative, formatShortDate, greeting } from '../lib/utils'
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: DashboardData }
@@ -168,9 +168,9 @@ export function DashboardPage() {
                   <tbody className="max-sm:block">
                     {recentLeads.map(l => (
                       <tr key={l.id} className="border-b border-border last:border-b-0 hover:bg-[#FBFCFE] max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:gap-y-1 max-sm:px-4 max-sm:py-3">
-                        <td className="px-5 py-3 max-sm:p-0"><Link to={`/leads/${l.id}`} className="-my-[5px] flex min-h-8 w-fit max-w-full items-center font-semibold text-foreground hover:text-primary">{l.name}</Link><span className="text-[12.5px] text-muted">{l.city} · {formatRelative(l.createdAt)}</span></td>
+                        <td className="px-5 py-3 max-sm:p-0"><Link to={`/leads/${l.id}`} className="-my-[5px] flex min-h-8 w-fit max-w-full items-center font-semibold text-foreground hover:text-primary">{l.name}</Link><span className="text-[12.5px] text-muted">{l.city ?? 'Booking slot'} · {formatRelative(l.createdAt)}</span></td>
                         <td className="px-5 py-3 whitespace-nowrap tabular-nums max-sm:p-0 max-sm:text-right max-sm:text-[12.5px] max-sm:text-muted"><span className="sm:hidden">Acara </span>{formatShortDate(l.eventDate)}</td>
-                        <td className="px-5 py-3 whitespace-nowrap max-sm:p-0 max-sm:text-[12.5px] max-sm:text-muted">{l.source === 'lainnya' && l.sourceOther ? l.sourceOther : LEAD_SOURCE_LABEL[l.source]}</td>
+                        <td className="px-5 py-3 whitespace-nowrap max-sm:p-0 max-sm:text-[12.5px] max-sm:text-muted">{sourceShort(l)}</td>
                         <td className="px-5 py-3 max-sm:justify-self-end max-sm:p-0"><LeadStatusBadge status={l.status} /></td>
                       </tr>
                     ))}

@@ -8,7 +8,10 @@ export const LEAD_SOURCE_LABEL: Record<LeadSource, string> = {
   teman: 'Rekomendasi teman', instagram: 'Instagram', tiktok: 'TikTok', undangan_teman: 'Undangan teman', vendor: 'Vendor partner', lainnya: 'Lainnya',
 }
 
-export const sourceText = (l: { source: LeadSource; sourceOther?: string }) => l.source === 'lainnya' && l.sourceOther ? `Lainnya: ${l.sourceOther}` : LEAD_SOURCE_LABEL[l.source]
+type SourceLike = { source: LeadSource | null; sourceOther?: string | null; origin?: 'landing' | 'booking' }
+export const sourceText = (l: SourceLike) => l.origin === 'booking' || !l.source ? 'Booking slot' : l.source === 'lainnya' && l.sourceOther ? `Lainnya: ${l.sourceOther}` : LEAD_SOURCE_LABEL[l.source]
+/** Short form for tables: "Lainnya" shows the typed source. */
+export const sourceShort = (l: SourceLike) => l.origin === 'booking' || !l.source ? 'Booking slot' : l.source === 'lainnya' && l.sourceOther ? l.sourceOther : LEAD_SOURCE_LABEL[l.source]
 
 export const CHANNEL_LABEL = { pelanggan: 'Pesan pelanggan', admin: 'Pesan admin', keduanya: 'Pesan pelanggan & admin' } as const
 

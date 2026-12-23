@@ -222,7 +222,7 @@ function LeadTable({ rows, onStatus, onDelete }: RowProps) {
       <tbody>
         {rows.map(l => (
           <tr key={l.id} className="border-b border-border last:border-b-0 hover:bg-[#FBFCFE]">
-            <td className="py-2.5 pr-4 pl-5"><Link to={`/leads/${l.id}`} className="-my-[5px] flex min-h-8 w-fit items-center font-semibold text-foreground hover:text-primary">{l.name}</Link><span className="text-[12.5px] text-muted">{l.city}</span></td>
+            <td className="py-2.5 pr-4 pl-5"><Link to={`/leads/${l.id}`} className="-my-[5px] flex min-h-8 w-fit items-center font-semibold text-foreground hover:text-primary">{l.name}</Link><span className="text-[12.5px] text-muted">{l.city ?? 'Booking slot'}</span></td>
             <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{formatPhone(l.whatsapp)}</td>
             <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{formatShortDate(l.eventDate)}</td>
             <td className="px-4 py-2.5">{sourceText(l)}</td>
@@ -246,7 +246,7 @@ function LeadCards({ rows, onStatus, onDelete }: RowProps) {
               <Link to={`/leads/${l.id}`} className="-my-[5px] inline-flex min-h-8 items-center font-semibold text-foreground hover:text-primary">{l.name}</Link>
               <LeadStatusBadge status={l.status} />
             </div>
-            <p className="mt-0.5 text-[12.5px] text-muted">Acara {formatShortDate(l.eventDate)} · {l.city}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted">Acara {formatShortDate(l.eventDate)} · {l.city ?? 'Booking slot'}</p>
             <p className="text-[12.5px] text-muted">{sourceText(l)} · {formatRelative(l.createdAt)}</p>
           </div>
           <div className="self-center"><RowMenu lead={l} onStatus={onStatus} onDelete={onDelete} /></div>
