@@ -48,7 +48,7 @@ class PublicLeadTest extends TestCase
         $this->assertSame(2, $lead->messages()->where('status', 'terkirim')->where('attempt', 1)->count());
 
         Http::assertSent(fn (Request $r) => $r->hasHeader('Authorization', 'test-key') && $r['to'] === '081234567890' && $r['messageType'] === 'text'
-            && str_starts_with($r['body'], 'Halo Rani Wijaya, Terima kasih telah menghubungi kami.'));
+            && $r['body'] === "Halo Rani Wijaya,\n\nTerima kasih telah menghubungi kami. silahkan beritahu kami apa yang bisa dibantu untuk layanan Undangan Website & Bukutamu Digital.");
         Http::assertSent(fn (Request $r) => $r['to'] === '081100002222' && str_contains($r['body'], 'Nama: Rani Wijaya')
             && str_contains($r['body'], 'Kota: Bandung') && str_contains($r['body'], 'Sumber: Instagram') && str_contains($r['body'], 'WIB'));
     }

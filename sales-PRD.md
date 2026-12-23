@@ -264,8 +264,12 @@ Catatan: **Ulasan Google bukan modul CMS.** Tidak ada tabel/CRUD ulasan; konten 
 #### Pesan Pelanggan
 
 ```text
-Halo [Nama-Pelanggan], Terima kasih telah menghubungi kami. silahkan beritahu kami apa yang bisa dibantu untuk layanan Undangan Website & Bukutamu Digital
+Halo [Nama-Pelanggan],
+
+Terima kasih telah menghubungi kami. silahkan beritahu kami apa yang bisa dibantu untuk layanan Undangan Website & Bukutamu Digital.
 ```
+
+(Format diperbarui pemilik 23 Desember 2026: sapaan di baris sendiri, satu baris kosong, kalimat diakhiri titik.)
 
 #### Pesan Admin
 

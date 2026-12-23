@@ -69,10 +69,10 @@ class LeadMessenger
         return $result['ok'];
     }
 
-    /** Exact copy from PRD §6.2 "Pesan Pelanggan". */
+    /** Exact copy from PRD §6.2 "Pesan Pelanggan" (owner wording 23 Dec 2026: greeting on its own line, then a blank line). */
     public static function customerMessage(Lead $lead): string
     {
-        return "Halo {$lead->name}, Terima kasih telah menghubungi kami. silahkan beritahu kami apa yang bisa dibantu untuk layanan Undangan Website & Bukutamu Digital";
+        return "Halo {$lead->name},\n\nTerima kasih telah menghubungi kami. silahkan beritahu kami apa yang bisa dibantu untuk layanan Undangan Website & Bukutamu Digital.";
     }
 
     /** PRD §6.2 "Pesan Admin": name, number, event date, city, source, submit time (WIB). */
