@@ -1,0 +1,17 @@
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/vendor
+**/verification
+**/storage
+**/bootstrap/cache/*.php
+**/*.sqlite*
+**/*.log
+**/*.pem
+**/*.key
+.agents
+.codex
+.taste-skill
+wireframes

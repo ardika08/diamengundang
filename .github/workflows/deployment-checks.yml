@@ -1,0 +1,66 @@
+name: Deployment checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deployment-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 1
+      matrix:
+        app: [web, admin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci && npm run lint && npm run typecheck
+        working-directory: ${{ matrix.app }}
+      - name: Build local image (no publishing)
+        run: >-
+          docker build -f ${{ matrix.app }}/Dockerfile
+          --build-arg VITE_API_URL=https://api.example.invalid
+          --build-arg VITE_ADMIN_API_URL=https://api.example.invalid
+          -t diamengundang-${{ matrix.app }}:ci .
+      - name: Validate nginx and built output
+        run: |
+          docker run --rm --network none --entrypoint sh diamengundang-${{ matrix.app }}:ci -ec '
+            nginx -t
+            test -s /usr/share/nginx/html/index.html
+            test -d /usr/share/nginx/html/assets
+          '
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 deploy/tests/test_config.py
+      - name: Build test image
+        run: docker build -f api/Dockerfile --target test -t diamengundang-api-test:ci .
+      - name: Isolated PHP tests (no provider network)
+        run: |
+          docker run --rm --network none \
+            -e APP_ENV=testing -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            -e STARSENDER_API_KEY= -e GOOGLE_PLACES_API_KEY= -e MAIL_MAILER=array \
+            -e SANCTUM_STATEFUL_DOMAINS=127.0.0.1:5175,localhost:5175,127.0.0.1:5176 \
+            diamengundang-api-test:ci sh -ec 'vendor/bin/phpunit --testsuite Feature && vendor/bin/pint --test'
+      - name: Build production image
+        run: docker build -f api/Dockerfile --target runtime -t diamengundang-api:ci .
+      - name: Validate production runtime config
+        run: |
+          docker run --rm --network none --entrypoint sh diamengundang-api:ci -ec '
+            nginx -t
+            php-fpm -t
+            php -r "exit(extension_loaded(\"pdo_mysql\") && extension_loaded(\"pcntl\") ? 0 : 1);"
+            test -L public/storage
+            test ! -f .env
+          '
