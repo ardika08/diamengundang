@@ -51,6 +51,7 @@ jobs:
           docker run --rm --network none \
             -e APP_ENV=testing -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
             -e STARSENDER_API_KEY= -e GOOGLE_PLACES_API_KEY= -e MAIL_MAILER=array \
+            -e SANCTUM_STATEFUL_DOMAINS=127.0.0.1:5175,localhost:5175,127.0.0.1:5176 \
             diamengundang-api-test:ci sh -ec 'vendor/bin/phpunit --testsuite Feature && vendor/bin/pint --test'
       - name: Build production image
         run: docker build -f api/Dockerfile --target runtime -t diamengundang-api:ci .
