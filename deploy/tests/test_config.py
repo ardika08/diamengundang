@@ -38,6 +38,10 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(worker['numprocs'], '1')
         self.assertEqual(worker['autorestart'], 'true')
         self.assertGreater(int(worker['stopwaitsecs']), 60)
+        # Worker bisa start sebelum migrasi selesai; Supervisor default
+        # (startretries=3) menyerah permanen -> job WhatsApp tidak diproses.
+        self.assertGreaterEqual(int(worker['startretries']), 10)
+        self.assertGreaterEqual(int(worker['startsecs']), 10)
         entry = self.text('deploy/api/entrypoint.sh')
         self.assertNotIn('migrate', entry)
         self.assertNotIn('key:generate', entry)
